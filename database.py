@@ -77,10 +77,14 @@ def obtener_valores_unicos(columna):
 
 def obtener_siguiente_numeral(letra):
     if not letra: return 1
-    conn = get_connection()
-    res = conn.execute("SELECT MAX(Numeral) FROM reactivos WHERE Letra = ?", (letra.upper(),)).fetchone()
-    conn.close()
-    return (res[0] + 1) if res[0] else 1
+    try:
+        conn = get_connection()
+        res = conn.execute("SELECT MAX(Numeral) FROM reactivos WHERE Letra = ?", (letra.upper(),)).fetchone()
+        conn.close()
+        if res and res[0] is not None:
+            return int(res[0]) + 1
+    except: pass
+    return 1
 
 def crear_backup():
     f = f"backup_{datetime.now().strftime('%Y%m%d_%H%M')}.db"

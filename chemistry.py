@@ -20,38 +20,39 @@ MAPEO_QUIMICO = {
 def renderizar_rdkit(smiles):
     """Genera una imagen PNG con RDKit (Fondo blanco, alta resolución)."""
     try:
-        mol = Chem.MolFromSmiles(smiles)
+        mol = Chem.MolFromSmiles(str(smiles))
         if mol:
             # Configuración de dibujo profesional
             d = Draw.MolDraw2DCairo(400, 400)
-            d.drawOptions().backgroundColor = (1, 1, 1, 1) # Blanco puro
+            d.drawOptions().backgroundColour = (1, 1, 1, 1) # Blanco puro
             d.DrawMolecule(mol)
             d.FinishDrawing()
             return d.GetDrawingText()
-    except: pass
+    except Exception as e:
+        print(f"DEBUG RDKit Error: {e}")
     return None
 
 def obtener_url_imagen(cid=None, smiles=None):
     # Intentar RDKit primero para calidad local
-    if smiles and str(smiles) != 'nan':
+    if smiles and str(smiles) != 'nan' and str(smiles) != 'None':
         img_bin = renderizar_rdkit(smiles)
         if img_bin: return img_bin # Retornar binario directamente
     
     # Fallback a PubChem si RDKit falla
-    if cid and str(cid) != 'nan':
+    if cid and str(cid) != 'nan' and str(cid) != 'None':
         return f"https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/{cid}/PNG"
     return None
 
 def generar_id_ultimate(datos):
     nombre = str(datos.get('nombre', '')).lower()
-    h = datos.get('codigos_h', '').upper()
+    h = str(datos.get('codigos_h', '')).upper()
     riesgo = "G"
     if any(x in h for x in ["H224", "H225", "H226"]): riesgo = "F"
     elif "H314" in h: riesgo = "C"
     elif any(x in h for x in ["H300", "H310", "H330"]): riesgo = "T"
     elif any(x in h for x in ["H270", "H271", "H272"]): riesgo = "O"
     
-    nat = "O" if ("org" in str(datos.get('naturaleza')).lower() or any(x in nombre for x in ["methyl", "ethyl", "benzene"])) else "I"
+    nat = "O" if ("org" in str(datos.get('naturaleza')).lower() or any(x in nombre for x in ["methyl", "ethyl", "benzene", "phenyl"])) else "I"
     
     encontrados = []
     for palabra in sorted(MAPEO_QUIMICO.keys(), key=len, reverse=True):
@@ -69,20 +70,46 @@ def generar_id_ultimate(datos):
 
 def consultar_pubchem_pro(identificador):
     datos = {'nombre': '', 'formula': '', 'pm': 0.0, 'smiles': '', 'codigos_h': '', 'codigos_p': '', 'cas': '', 'cid': '', 'msds_link': '', 'pictogramas': []}
+    if not identificador: return datos
+    
     try:
-        url_cid = f"https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/{identificador}/cids/JSON"
+        url_cid = f"https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/{urllib.parse.quote(identificador)}/cids/JSON"
         r_cid = requests.get(url_cid, timeout=10).json()
         if 'IdentifierList' in r_cid:
             cid = r_cid['IdentifierList']['CID'][0]
             datos['cid'] = str(cid)
-            url_prop = f"https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/{cid}/property/Title,MolecularFormula,MolecularWeight,CanonicalSMILES/JSON"
-            rp = requests.get(url_prop).json()['PropertyTable']['Properties'][0]
-            datos.update({'nombre': rp.get('Title'), 'formula': rp.get('MolecularFormula'), 'pm': round(float(rp.get('MolecularWeight', 0)), 2), 'smiles': rp.get('CanonicalSMILES')})
+            
+            # 1. Propiedades Básicas
+            url_prop = f"https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/{cid}/property/Title,MolecularFormula,MolecularWeight,CanonicalSMILES,IsomericSMILES,ConnectivitySMILES/JSON"
+            try:
+                rp = requests.get(url_prop).json()['PropertyTable']['Properties'][0]
+                datos['nombre'] = rp.get('Title', '')
+                datos['formula'] = rp.get('MolecularFormula', '')
+                datos['pm'] = round(float(rp.get('MolecularWeight', 0)), 2)
+                # Intentar varios campos de SMILES
+                datos['smiles'] = rp.get('IsomericSMILES') or rp.get('CanonicalSMILES') or rp.get('ConnectivitySMILES') or ''
+            except: pass
+            
+            # 2. Datos de Vista (GHS y CAS)
             url_v = f"https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/{cid}/JSON"
-            v = requests.get(url_v).json(); text_data = str(v)
-            datos['codigos_h'] = ", ".join(sorted(set(re.findall(r'\bH\d{3}[a-zA-Z]*\b', text_data))))
-            datos['cas'] = (re.search(r'\b\d{2,7}-\d{2}-\d\b', text_data) or re.search(r'\b\d{2,7}-\d{2}-\d\b', identificador)).group(0)
-    except: pass
+            try:
+                v_res = requests.get(url_v, timeout=10)
+                if v_res.status_code == 200:
+                    v = v_res.json()
+                    text_data = str(v)
+                    datos['codigos_h'] = ", ".join(sorted(set(re.findall(r'\bH\d{3}[a-zA-Z]*\b', text_data))))
+                    
+                    # CAS Robusto
+                    cas_match = re.search(r'\b\d{2,7}-\d{2}-\d\b', text_data)
+                    if cas_match:
+                        datos['cas'] = cas_match.group(0)
+                    else:
+                        cas_id = re.search(r'\b\d{2,7}-\d{2}-\d\b', identificador)
+                        if cas_id: datos['cas'] = cas_id.group(0)
+            except: pass
+    except Exception as e:
+        print(f"DEBUG PubChem Error: {e}")
+        
     return datos
 
 def inferir_color_baker(h_codes_str):

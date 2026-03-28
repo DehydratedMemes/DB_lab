@@ -1,4 +1,4 @@
-This is LuaHBTeX, Version 1.24.0 (TeX Live 2026)  (format=lualatex 2026.3.6)  28 MAR 2026 16:53
+This is LuaHBTeX, Version 1.24.0 (TeX Live 2026)  (format=lualatex 2026.3.6)  28 MAR 2026 17:51
  restricted system commands enabled.
 **manual_inventario.tex
 (./manual_inventario.tex
@@ -973,38 +973,42 @@ warning  (pdf backend): ignoring duplicate destination with the name 'page.1'
 ]
 Capítulo 2.
 LaTeX Font Info:    Font shape `TU/TeXGyreCursor(0)/b/n' will be
-(Font)              scaled to size 8.76003pt on input line 124.
+(Font)              scaled to size 8.76003pt on input line 116.
+LaTeX Font Info:    Font shape `TU/TeXGyreCursor(0)/m/n' will be
+(Font)              scaled to size 8.76003pt on input line 116.
 [2
 
 ]
 Capítulo 3.
-LaTeX Font Info:    Font shape `TU/TeXGyreCursor(0)/m/n' will be
-(Font)              scaled to size 8.76003pt on input line 139.
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\faBell' on input line 141.
+
 [3
 
 ]
 Capítulo 4.
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\faDownload' on input line 155.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\faEye' on input line 162.
+
 [4
 
 ]
-Capítulo 5.
-[5
-
-]
 Apéndice A.
-[6
-
-]
-Apéndice B.
 Package hyperref Info: bookmark level for unknown lstlisting defaults to 0 on i
-nput line 174.
+nput line 172.
 LaTeX Font Info:    Font shape `TU/TeXGyreCursor(0)/m/n' will be
-(Font)              scaled to size 4.80002pt on input line 174.
+(Font)              scaled to size 4.80002pt on input line 172.
 (../app.py
 LaTeX Font Info:    Font shape `TU/TeXGyreCursor(0)/b/n' will be
 (Font)              scaled to size 4.80002pt on input line 1.
 LaTeX Font Info:    Font shape `TU/TeXGyreCursor(0)/m/it' will be
-(Font)              scaled to size 4.80002pt on input line 10.
+(Font)              scaled to size 4.80002pt on input line 11.
 
 Missing character: There is no 🧪 (U+1F9EA) in font "name:TeX Gyre Cursor:mode
 =harf;script=latn;language=dflt;"!
@@ -1018,13 +1022,9 @@ Missing character: There is no 👤 (U+1F464) in font "name:TeX Gyre Cursor:mode
 =harf;script=latn;language=dflt;"!
 Missing character: There is no 👤 (U+1F464) in font "name:TeX Gyre Cursor:mode
 =harf;script=latn;language=dflt;"!
-Missing character: There is no ⌛ (U+231B) in font "name:TeX Gyre Cursor:mode=h
-arf;script=latn;language=dflt;"!
-Missing character: There is no ⌛ (U+231B) in font "name:TeX Gyre Cursor:mode=h
-arf;script=latn;language=dflt;"!
-Missing character: There is no 🚨 (U+1F6A8) in font "name:TeX Gyre Cursor:mode
+Missing character: There is no 📊 (U+1F4CA) in font "name:TeX Gyre Cursor:mode
 =harf;script=latn;language=dflt;"!
-Missing character: There is no 🚨 (U+1F6A8) in font "name:TeX Gyre Cursor:mode
+Missing character: There is no 📊 (U+1F4CA) in font "name:TeX Gyre Cursor:mode
 =harf;script=latn;language=dflt;"!
 Missing character: There is no 🧪 (U+1F9EA) in font "name:TeX Gyre Cursor:mode
 =harf;script=latn;language=dflt;"!
@@ -1036,9 +1036,13 @@ Missing character: There is no 📊 (U+1F4CA) in font "name:TeX Gyre Cursor:mode
 =harf;script=latn;language=dflt;"!
 Missing character: There is no ⚠ (U+26A0) in font "name:TeX Gyre Cursor:mode=h
 arf;script=latn;language=dflt;"!
+Missing character: There is no 🛡 (U+1F6E1) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
 Missing character: There is no ⚙ (U+2699) in font "name:TeX Gyre Cursor:mode=h
 arf;script=latn;language=dflt;"!
 Missing character: There is no 🏷 (U+1F3F7) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 📋 (U+1F4CB) in font "name:TeX Gyre Cursor:mode
 =harf;script=latn;language=dflt;"!
 Missing character: There is no 📝 (U+1F4DD) in font "name:TeX Gyre Cursor:mode
 =harf;script=latn;language=dflt;"!
@@ -1046,19 +1050,23 @@ Missing character: There is no 📊 (U+1F4CA) in font "name:TeX Gyre Cursor:mode
 =harf;script=latn;language=dflt;"!
 Missing character: There is no ⚠ (U+26A0) in font "name:TeX Gyre Cursor:mode=h
 arf;script=latn;language=dflt;"!
+Missing character: There is no 🛡 (U+1F6E1) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
 Missing character: There is no ⚙ (U+2699) in font "name:TeX Gyre Cursor:mode=h
 arf;script=latn;language=dflt;"!
 Missing character: There is no 🏷 (U+1F3F7) in font "name:TeX Gyre Cursor:mode
 =harf;script=latn;language=dflt;"!
-Missing character: There is no 🔍 (U+1F50D) in font "name:TeX Gyre Cursor:mode
+Missing character: There is no 📋 (U+1F4CB) in font "name:TeX Gyre Cursor:mode
 =harf;script=latn;language=dflt;"!
 Missing character: There is no 🔍 (U+1F50D) in font "name:TeX Gyre Cursor:mode
 =harf;script=latn;language=dflt;"!
-Missing character: There is no 🆔 (U+1F194) in font "name:TeX Gyre Cursor:mode
+Missing character: There is no 🔍 (U+1F50D) in font "name:TeX Gyre Cursor:mode
 =harf;script=latn;language=dflt;"!
-Missing character: There is no 🆔 (U+1F194) in font "name:TeX Gyre Cursor:mode
-=harf;script=latn;language=dflt;"!
-[7
+Missing character: There is no ⭐ (U+2B50) in font "name:TeX Gyre Cursor:mode=h
+arf;script=latn;language=dflt;"!
+Missing character: There is no ⭐ (U+2B50) in font "name:TeX Gyre Cursor:mode=h
+arf;script=latn;language=dflt;"!
+[5
 
 
 Missing character: There is no 🧪 (U+1F9EA) in font "name:TeX Gyre Cursor:mode
@@ -1067,9 +1075,7 @@ Missing character: There is no 🧪 (U+1F9EA) in font "name:TeX Gyre Cursor:mode
 =harf;script=latn;language=dflt;"!
 Missing character: There is no 👤 (U+1F464) in font "name:TeX Gyre Cursor:mode
 =harf;script=latn;language=dflt;"!
-Missing character: There is no ⌛ (U+231B) in font "name:TeX Gyre Cursor:mode=h
-arf;script=latn;language=dflt;"!
-Missing character: There is no 🚨 (U+1F6A8) in font "name:TeX Gyre Cursor:mode
+Missing character: There is no 📊 (U+1F4CA) in font "name:TeX Gyre Cursor:mode
 =harf;script=latn;language=dflt;"!
 Missing character: There is no 🧪 (U+1F9EA) in font "name:TeX Gyre Cursor:mode
 =harf;script=latn;language=dflt;"!
@@ -1079,27 +1085,19 @@ Missing character: There is no 📊 (U+1F4CA) in font "name:TeX Gyre Cursor:mode
 =harf;script=latn;language=dflt;"!
 Missing character: There is no ⚠ (U+26A0) in font "name:TeX Gyre Cursor:mode=h
 arf;script=latn;language=dflt;"!
+Missing character: There is no 🛡 (U+1F6E1) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
 Missing character: There is no ⚙ (U+2699) in font "name:TeX Gyre Cursor:mode=h
 arf;script=latn;language=dflt;"!
 Missing character: There is no 🏷 (U+1F3F7) in font "name:TeX Gyre Cursor:mode
 =harf;script=latn;language=dflt;"!
+Missing character: There is no 📋 (U+1F4CB) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
 Missing character: There is no 🔍 (U+1F50D) in font "name:TeX Gyre Cursor:mode
 =harf;script=latn;language=dflt;"!
-Missing character: There is no 🆔 (U+1F194) in font "name:TeX Gyre Cursor:mode
-=harf;script=latn;language=dflt;"!
+Missing character: There is no ⭐ (U+2B50) in font "name:TeX Gyre Cursor:mode=h
+arf;script=latn;language=dflt;"!
 ]
-Missing character: There is no 🆔 (U+1F194) in font "name:TeX Gyre Cursor:mode
-=harf;script=latn;language=dflt;"!
-Missing character: There is no 🆔 (U+1F194) in font "name:TeX Gyre Cursor:mode
-=harf;script=latn;language=dflt;"!
-Missing character: There is no 🛡 (U+1F6E1) in font "name:TeX Gyre Cursor:mode
-=harf;script=latn;language=dflt;"!
-Missing character: There is no 🛡 (U+1F6E1) in font "name:TeX Gyre Cursor:mode
-=harf;script=latn;language=dflt;"!
-Missing character: There is no 📦 (U+1F4E6) in font "name:TeX Gyre Cursor:mode
-=harf;script=latn;language=dflt;"!
-Missing character: There is no 📦 (U+1F4E6) in font "name:TeX Gyre Cursor:mode
-=harf;script=latn;language=dflt;"!
 Missing character: There is no 💾 (U+1F4BE) in font "name:TeX Gyre Cursor:mode
 =harf;script=latn;language=dflt;"!
 Missing character: There is no 💾 (U+1F4BE) in font "name:TeX Gyre Cursor:mode
@@ -1112,89 +1110,116 @@ Missing character: There is no 🔍 (U+1F50D) in font "name:TeX Gyre Cursor:mode
 =harf;script=latn;language=dflt;"!
 Missing character: There is no 🔍 (U+1F50D) in font "name:TeX Gyre Cursor:mode
 =harf;script=latn;language=dflt;"!
+Missing character: There is no ⭐ (U+2B50) in font "name:TeX Gyre Cursor:mode=h
+arf;script=latn;language=dflt;"!
+Missing character: There is no ⭐ (U+2B50) in font "name:TeX Gyre Cursor:mode=h
+arf;script=latn;language=dflt;"!
+Missing character: There is no ➕ (U+2795) in font "name:TeX Gyre Cursor:mode=h
+arf;script=latn;language=dflt;"!
+Missing character: There is no ➕ (U+2795) in font "name:TeX Gyre Cursor:mode=h
+arf;script=latn;language=dflt;"!
 Missing character: There is no ⚠ (U+26A0) in font "name:TeX Gyre Cursor:mode=h
 arf;script=latn;language=dflt;"!
 Missing character: There is no ⚠ (U+26A0) in font "name:TeX Gyre Cursor:mode=h
 arf;script=latn;language=dflt;"!
-Missing character: There is no ➕ (U+2795) in font "name:TeX Gyre Cursor:mode=h
-arf;script=latn;language=dflt;"!
-Missing character: There is no ➕ (U+2795) in font "name:TeX Gyre Cursor:mode=h
-arf;script=latn;language=dflt;"!
+Missing character: There is no 📅 (U+1F4C5) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 📅 (U+1F4C5) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 📉 (U+1F4C9) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 📉 (U+1F4C9) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [8
-Missing character: There is no 🆔 (U+1F194) in font "name:TeX Gyre Cursor:mode
-=harf;script=latn;language=dflt;"!
-Missing character: There is no 🛡 (U+1F6E1) in font "name:TeX Gyre Cursor:mode
-=harf;script=latn;language=dflt;"!
-Missing character: There is no 📦 (U+1F4E6) in font "name:TeX Gyre Cursor:mode
-=harf;script=latn;language=dflt;"!
+ [6
 Missing character: There is no 💾 (U+1F4BE) in font "name:TeX Gyre Cursor:mode
 =harf;script=latn;language=dflt;"!
 Missing character: There is no ✅ (U+2705) in font "name:TeX Gyre Cursor:mode=h
 arf;script=latn;language=dflt;"!
 Missing character: There is no 🔍 (U+1F50D) in font "name:TeX Gyre Cursor:mode
 =harf;script=latn;language=dflt;"!
-Missing character: There is no ⚠ (U+26A0) in font "name:TeX Gyre Cursor:mode=h
+Missing character: There is no ⭐ (U+2B50) in font "name:TeX Gyre Cursor:mode=h
 arf;script=latn;language=dflt;"!
-]
-Missing character: There is no 📢 (U+1F4E2) in font "name:TeX Gyre Cursor:mode
-=harf;script=latn;language=dflt;"!
-Missing character: There is no 📢 (U+1F4E2) in font "name:TeX Gyre Cursor:mode
-=harf;script=latn;language=dflt;"!
-Missing character: There is no 📋 (U+1F4CB) in font "name:TeX Gyre Cursor:mode
-=harf;script=latn;language=dflt;"!
-Missing character: There is no 📋 (U+1F4CB) in font "name:TeX Gyre Cursor:mode
-=harf;script=latn;language=dflt;"!
-Missing character: There is no ⌛ (U+231B) in font "name:TeX Gyre Cursor:mode=h
-arf;script=latn;language=dflt;"!
-Missing character: There is no ⌛ (U+231B) in font "name:TeX Gyre Cursor:mode=h
-arf;script=latn;language=dflt;"!
-Missing character: There is no 🚨 (U+1F6A8) in font "name:TeX Gyre Cursor:mode
-=harf;script=latn;language=dflt;"!
-Missing character: There is no 🚨 (U+1F6A8) in font "name:TeX Gyre Cursor:mode
-=harf;script=latn;language=dflt;"!
-Missing character: There is no 🛡 (U+1F6E1) in font "name:TeX Gyre Cursor:mode
-=harf;script=latn;language=dflt;"!
-Missing character: There is no 🛡 (U+1F6E1) in font "name:TeX Gyre Cursor:mode
-=harf;script=latn;language=dflt;"!
-Missing character: There is no 💥 (U+1F4A5) in font "name:TeX Gyre Cursor:mode
-=harf;script=latn;language=dflt;"!
-Missing character: There is no 💥 (U+1F4A5) in font "name:TeX Gyre Cursor:mode
-=harf;script=latn;language=dflt;"!
-Missing character: There is no ✅ (U+2705) in font "name:TeX Gyre Cursor:mode=h
-arf;script=latn;language=dflt;"!
-Missing character: There is no ✅ (U+2705) in font "name:TeX Gyre Cursor:mode=h
-arf;script=latn;language=dflt;"!
-Missing character: There is no 💾 (U+1F4BE) in font "name:TeX Gyre Cursor:mode
-=harf;script=latn;language=dflt;"!
-Missing character: There is no 💾 (U+1F4BE) in font "name:TeX Gyre Cursor:mode
-=harf;script=latn;language=dflt;"!
-Missing character: There is no 🚀 (U+1F680) in font "name:TeX Gyre Cursor:mode
-=harf;script=latn;language=dflt;"!
-Missing character: There is no 🚀 (U+1F680) in font "name:TeX Gyre Cursor:mode
-=harf;script=latn;language=dflt;"!
-Missing character: There is no 🏷 (U+1F3F7) in font "name:TeX Gyre Cursor:mode
-=harf;script=latn;language=dflt;"!
-Missing character: There is no 🏷 (U+1F3F7) in font "name:TeX Gyre Cursor:mode
-=harf;script=latn;language=dflt;"!
-) (../chemistry.py [9
 Missing character: There is no ➕ (U+2795) in font "name:TeX Gyre Cursor:mode=h
 arf;script=latn;language=dflt;"!
-Missing character: There is no 📢 (U+1F4E2) in font "name:TeX Gyre Cursor:mode
-=harf;script=latn;language=dflt;"!
-Missing character: There is no 📋 (U+1F4CB) in font "name:TeX Gyre Cursor:mode
-=harf;script=latn;language=dflt;"!
-Missing character: There is no ⌛ (U+231B) in font "name:TeX Gyre Cursor:mode=h
+Missing character: There is no ⚠ (U+26A0) in font "name:TeX Gyre Cursor:mode=h
 arf;script=latn;language=dflt;"!
-Missing character: There is no 🚨 (U+1F6A8) in font "name:TeX Gyre Cursor:mode
+Missing character: There is no 📅 (U+1F4C5) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 📉 (U+1F4C9) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+]
+Missing character: There is no 🛡 (U+1F6E1) in font "name:TeX Gyre Cursor:mode
 =harf;script=latn;language=dflt;"!
 Missing character: There is no 🛡 (U+1F6E1) in font "name:TeX Gyre Cursor:mode
 =harf;script=latn;language=dflt;"!
-Missing character: There is no 💥 (U+1F4A5) in font "name:TeX Gyre Cursor:mode
+Missing character: There is no 🔍 (U+1F50D) in font "name:TeX Gyre Cursor:mode
 =harf;script=latn;language=dflt;"!
-Missing character: There is no ✅ (U+2705) in font "name:TeX Gyre Cursor:mode=h
+Missing character: There is no 📜 (U+1F4DC) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 🚨 (U+1F6A8) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 🔍 (U+1F50D) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 📜 (U+1F4DC) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 🚨 (U+1F6A8) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 🔍 (U+1F50D) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 🔍 (U+1F50D) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no ⚙ (U+2699) in font "name:TeX Gyre Cursor:mode=h
+arf;script=latn;language=dflt;"!
+Missing character: There is no ⚙ (U+2699) in font "name:TeX Gyre Cursor:mode=h
+arf;script=latn;language=dflt;"!
+Missing character: There is no 💾 (U+1F4BE) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 💾 (U+1F4BE) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 🚀 (U+1F680) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 🚀 (U+1F680) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 🏷 (U+1F3F7) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 🏷 (U+1F3F7) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 📋 (U+1F4CB) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 📋 (U+1F4CB) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 🚀 (U+1F680) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 🚀 (U+1F680) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 📥 (U+1F4E5) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 📥 (U+1F4E5) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 🎨 (U+1F3A8) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 🎨 (U+1F3A8) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+)
+Missing character: There is no 📥 (U+1F4E5) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 📥 (U+1F4E5) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+(../chemistry.py [7
+Missing character: There is no 🛡 (U+1F6E1) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 🔍 (U+1F50D) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 📜 (U+1F4DC) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 🚨 (U+1F6A8) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 🔍 (U+1F50D) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no ⚙ (U+2699) in font "name:TeX Gyre Cursor:mode=h
 arf;script=latn;language=dflt;"!
 Missing character: There is no 💾 (U+1F4BE) in font "name:TeX Gyre Cursor:mode
 =harf;script=latn;language=dflt;"!
@@ -1202,13 +1227,31 @@ Missing character: There is no 🚀 (U+1F680) in font "name:TeX Gyre Cursor:mode
 =harf;script=latn;language=dflt;"!
 Missing character: There is no 🏷 (U+1F3F7) in font "name:TeX Gyre Cursor:mode
 =harf;script=latn;language=dflt;"!
+Missing character: There is no 📋 (U+1F4CB) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 🚀 (U+1F680) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 📥 (U+1F4E5) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 🎨 (U+1F3A8) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
+Missing character: There is no 📥 (U+1F4E5) in font "name:TeX Gyre Cursor:mode
+=harf;script=latn;language=dflt;"!
 ]
+Overfull \hbox (79.99559pt too wide) in paragraph at lines 83--84
+[][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][
+][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][]
+[][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][
+][]  
+ []
+
+
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [10])
-[11]
-Apéndice C.
-[12
+ [8])
+[9]
+Apéndice B.
+[10
 
 ] (./manual_inventario.aux)
  ***********
@@ -1216,33 +1259,36 @@ LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
 Package rerunfilecheck Info: File `manual_inventario.out' has not changed.
-(rerunfilecheck)             Checksum: 4FB0779B6A885ECE44DEF5039D0D32DC;3334.
+(rerunfilecheck)             Checksum: 38A809BF8746DA75EC695B542FD752E7;2490.
 )
 
 Here is how much of LuaTeX's memory you used:
- 24030 strings out of 476076
- 1456011,1373583 words of node,token memory allocated
+ 24051 strings out of 476076
+ 1455920,1373583 words of node,token memory allocated
  688 words of node memory still in use:
    6 hlist, 2 vlist, 2 rule, 2 glue, 4 kern, 1 glyph, 7 attribute, 92 glue_spec,
  7 attribute_list, 1 write nodes
-   avail lists: 1:1,2:27185,3:592,4:32464,5:29661,6:192,7:39896,8:5,9:72415,10:6
-0,11:2319
- 45749 multiletter control sequences out of 65536+600000
- 74 fonts using 15822559 bytes
- 74i,13n,104p,397b,1479s stack positions out of 10000i,1000n,20000p,200000b,200000s
+   avail lists: 2:27013,3:604,4:32448,5:29369,6:194,7:38757,8:3,9:71643,10:37,11
+:2291
+ 45791 multiletter control sequences out of 65536+600000
+ 75 fonts using 15993767 bytes
+ 74i,13n,104p,355b,1483s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2026/texmf-dist/fonts/opentype/public/tex-gyre/texgyreheros-
 italic.otf></usr/local/texlive/2026/texmf-dist/fonts/opentype/public/tex-gyre/te
 xgyrecursor-italic.otf></usr/local/texlive/2026/texmf-dist/fonts/opentype/public
 /tex-gyre/texgyrecursor-regular.otf></usr/local/texlive/2026/texmf-dist/fonts/op
 entype/public/tex-gyre/texgyrecursor-bold.otf></usr/local/texlive/2026/texmf-dis
-t/fonts/opentype/public/tex-gyre/texgyreheros-regular.otf></usr/local/texlive/20
-26/texmf-dist/fonts/opentype/public/tex-gyre/texgyreheros-bold.otf></usr/local/t
-exlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></usr/local/texl
-ive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb>
-Output written on manual_inventario.pdf (14 pages, 125598 bytes).
+t/fonts/opentype/public/fontawesome5/FontAwesome5Free-Solid-900.otf></usr/local/
+texlive/2026/texmf-dist/fonts/opentype/public/tex-gyre/texgyreheros-regular.otf>
+</usr/local/texlive/2026/texmf-dist/fonts/opentype/public/tex-gyre/texgyreheros-
+bold.otf></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi
+10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.
+pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb
+></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb>
+Output written on manual_inventario.pdf (12 pages, 133224 bytes).
 
-PDF statistics: 612 PDF objects out of 1000 (max. 8388607)
- 568 compressed objects within 6 object streams
- 423 named destinations out of 1000 (max. 1048576)
- 129 words of extra memory for PDF output out of 10000 (max. 100000000)
+PDF statistics: 587 PDF objects out of 1000 (max. 8388607)
+ 540 compressed objects within 6 object streams
+ 402 named destinations out of 1000 (max. 1048576)
+ 105 words of extra memory for PDF output out of 10000 (max. 100000000)
 

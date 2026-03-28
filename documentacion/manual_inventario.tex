@@ -34,7 +34,7 @@
 \DefTblrTemplate{conthead-text}{default}{\textit{Continúa en la siguiente página...}}
 \DefTblrTemplate{contfoot-text}{default}{\textit{Continúa en la página siguiente...}}
 
-% --- CONFIGURACIÓN DE LISTINGS (CON ICONOS VECTORES) ---
+% --- CONFIGURACIÓN DE LISTINGS ---
 \lstset{
     language=Python,
     backgroundcolor=\color{codebg},
@@ -53,7 +53,7 @@
     columns=flexible,
     keepspaces=true,
     xleftmargin=15pt,
-    literate={🧪}{{\faFlask}}1 {👤}{{\faUser}}1 {⌛}{{\faHourglassHalf}}1 {🚨}{{\faExclamationTriangle}}1 
+    literate={🧪}{{\faFlask}}1 {👤}{{\faUser}}1 {⌛}{{\faHourglass}}1 {🚨}{{\faExclamationTriangle}}1 
              {📝}{{\faEdit}}1 {📊}{{\faChartBar}}1 {⚠}{{\faExclamationTriangle}}1 {⚙}{{\faCog}}1 
              {🏷}{{\faTag}}1 {🔍}{{\faSearch}}1 {🆔}{{ID}}2 {🛡}{{\faShieldAlt}}1 {💾}{{\faSave}}1 
              {✅}{{\faCheck}}1 {💥}{{\faBomb}}1 {🚀}{{\faRocket}}1 {➕}{{\faPlus}}1 {➖}{{\faMinus}}1 
@@ -69,7 +69,7 @@
 % --- CABECERAS Y PIES DE PÁGINA ---
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[LE,RO]{\footnotesize \textbf{NORMA SIQ-LAB-7.9:2026}}
+\fancyhead[LE,RO]{\footnotesize \textbf{NORMA SIQ-LAB-8.7.0:2026}}
 \fancyhead[LO,RE]{\footnotesize \leftmark}
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -87,7 +87,7 @@
     \vspace*{2cm}
     {\Huge \textbf{NORMA TÉCNICA DE OPERACIÓN}} \\
     \vspace{0.5cm}
-    {\Large \textbf{SIQ-LAB-7.9.2:2026}} \\
+    {\Large \textbf{SIQ-LAB-8.7.0:2026}} \\
     \vspace{3cm}
     {\Huge \bfseries SISTEMA DE GESTIÓN DE REACTIVOS QUÍMICOS} \\
     \vspace{1.5cm}
@@ -97,7 +97,7 @@
     \vspace{0.5cm}
     \textbf{LABORATORIO DE SÍNTESIS QUÍMICA} \\
     Responsable: Pablo Alanis \\
-    Edición Actualizada: Marzo 2026
+    Edición Actualizada: v8.7.0 - Marzo 2026
 \end{titlepage}
 
 \pagenumbering{roman}
@@ -110,113 +110,79 @@
 \section{Objeto}
 Esta norma técnica establece los requisitos obligatorios para el funcionamiento del sistema digital de inventario. El sistema garantiza la integridad de la información química y mitiga riesgos operativos mediante una gestión basada en evidencia científica y auditoría de incompatibilidades en tiempo real.
 
-\section{Justificación del Cambio de Arquitectura}
-La migración desde un sistema basado en hojas de cálculo hacia una infraestructura modular responde a la necesidad de seguridad de acceso, integridad de datos (sincronización con el NIH) y cumplimiento de normas internacionales de seguridad química.
-
 \chapter{Arquitectura del Sistema}
-El software se rige bajo un diseño modular desacoplado basado en cinco componentes independientes:
+El software se rige bajo un diseño modular desacoplado:
 \begin{enumerate}
-    \item \textbf{Controlador UI (\texttt{app.py}):} Gestión de la interfaz Streamlit y lógica de presentación.
-    \item \textbf{Persistencia (\texttt{database.py}):} Capa de datos sobre SQLite 3 con soporte para historial de cambios inmutable.
-    \item \textbf{Motor Químico (\texttt{chemistry.py}):} Extracción de APIs (PubChem/NCI), diccionario semántico y motor de inferencia de riesgos.
-    \item \textbf{Seguridad (\texttt{auth.py}):} Criptografía Bcrypt para protección de credenciales de usuario.
-    \item \textbf{Generación Visual (\texttt{labels.py}):} Motor de códigos Aztec y QR para etiquetado físico.
+    \item \textbf{Controlador UI (\texttt{app.py}):} Interfaz Streamlit con soporte para \textbf{Vista Técnica} extendida y gestión de stock por unidades (\texttt{mg, g, kg, mL, L}).
+    \item \textbf{Persistencia (\texttt{database.py}):} SQLite 3 con normalización automática de registros huérfanos.
+    \item \textbf{Motor Químico (\texttt{chemistry.py}):} Extracción robusta de PubChem y renderizado HD mediante \textbf{RDKit}.
+    \item \textbf{Seguridad (\texttt{auth.py}):} Criptografía Bcrypt.
+    \item \textbf{Etiquetado (\texttt{labels.py}):} Generación de códigos Aztec y QR.
 \end{enumerate}
-
-\chapter{Identificación Semántica de Laboratorio}
-\section{Lógica del Identificador}
-Estructura normativa: \textbf{[R][N]-[SIGLA]-[E]-[000]}
-\begin{itemize}
-    \item \textbf{R (Riesgo):} F (Flamable), C (Corrosivo), T (Tóxico), O (Oxidante), G (General).
-    \item \textbf{N (Naturaleza):} O (Orgánico), I (Inorgánico).
-    \item \textbf{SIGLA:} 4 caracteres derivados del Diccionario Maestro (cationes, aniones y grupos funcionales).
-    \item \textbf{E (Estado Físico):} S (Sólido), L (Líquido), P (Polvo).
-    \item \textbf{000 (Numeral):} Consecutivo de 3 dígitos con relleno de ceros.
-\end{itemize}
 
 \chapter{Seguridad Química y Almacenamiento}
 
 \section{Sistema J.T. Baker Saf-T-Data}
-El sistema traduce automáticamente el riesgo GHS en un color de almacenamiento obligatorio:
+El sistema traduce automáticamente el riesgo GHS en un color de almacenamiento:
 \begin{longtblr}[
   caption = {Protocolos de Segregación Física},
   label = {tbl:baker},
 ]{
   colspec = {l l X}, hlines, vlines, row{1} = {bg=isoblue, fg=white, font=\bfseries},
 }
-  Color & Clasificación & Requisito Estricto de Almacenamiento \\
-  \textcolor{dangerred}{\faSquare} Rojo & Inflamable & Gabinete ignífugo certificado. Lejos de oxidantes. \\
-  \textcolor{blue}{\faSquare} Azul & Tóxico & Área aislada, ventilada y bajo control de acceso. \\
-  \textcolor{yellow}{\faSquare} Amarillo & Reactivo / Oxidante & Aislamiento total de sustancias orgánicas y combustibles. \\
-  \textcolor{gray}{\faSquare} Blanco & Corrosivo & Gavetas resistentes. Separación física de Ácidos y Bases. \\
-  \textcolor{green}{\faSquare} Verde & General & Estantería de propósito general para reactivos estables. \\
+  Color & Clasificación & Requisito de Almacenamiento \\
+  \textcolor{dangerred}{\faSquare} Rojo & Inflamable & Gabinete ignífugo. \\
+  \textcolor{blue}{\faSquare} Azul & Tóxico & Área ventilada y aislada. \\
+  \textcolor{yellow}{\faSquare} Amarillo & Reactivo & Aislamiento de combustibles. \\
+  \textcolor{gray}{\faSquare} Blanco & Corrosivo & Separación de Ácidos y Bases. \\
+  \textcolor{green}{\faSquare} Verde & General & Estantería estándar. \\
 \end{longtblr}
 
-\section{Auditoría de Incompatibilidad Avanzada}
-El motor de auditoría agrupa los reactivos por la coordenada física \texttt{(Gaveta + Nivel)}. El sistema SIQ-LAB-7.9.2 detecta y alerta sobre:
-\begin{enumerate}
-    \item \textbf{Ácidos + Bases:} Riesgo de neutralización violenta y calor extremo.
-    \item \textbf{Inflamables + Oxidantes:} Riesgo crítico de incendio o explosión espontánea.
-    \item \textbf{Cianuros + Ácidos:} Generación de gas cianhídrico (letal en segundos). Detectado mediante la sigla \texttt{CN}.
-    \item \textbf{Ácido Nítrico + Orgánicos:} El nítrico puede incendiar materiales orgánicos (Naturaleza \texttt{-O}).
-    \item \textbf{Reactivos Sensibles al Agua (Grupo G) + Líquidos (Estado L):} Riesgo de reacción violenta ante derrames accidentales.
-\end{enumerate}
+\section{Sistema de Alertas Dinámicas Priorizadas \faBell}
+La versión \textbf{8.7.0} introduce un motor de alertas inteligente:
+\begin{itemize}
+    \item \textbf{\faStar\ Prioridad de Uso Frecuente:} Los reactivos marcados como críticos aparecen primero en las listas de monitorización.
+    \item \textbf{\faHourglass\ Caducidad Inteligente:} Alerta proactiva para reactivos con $< 30$ días de vigencia.
+    \item \textbf{\faBoxes\ Stock Crítico Diferenciado:}
+    \begin{itemize}
+        \item Uso Estándar: Alerta con $< 2$ botellas.
+        \item Uso Frecuente: Alerta con $< 3$ botellas.
+    \end{itemize}
+    \item \textbf{\faWeightHanging\ Gestión de Unidades:} El sistema calcula y muestra la masa o volumen total aproximado basándose en la unidad de presentación (\texttt{g, mg, kg}).
+\end{itemize}
 
 \chapter{Manual de Operación Estándar}
-\section{Registro y Validación}
-Todo ingreso debe ser validado contra los datos de PubChem. El operador debe verificar los pictogramas GHS extraídos y asignar la ubicación siguiendo las reglas de la sección anterior.
+\section{Registro Robusto \faDownload}
+Todo registro debe incluir:
+\begin{enumerate}
+    \item Valor y Unidad de presentación para habilitar cálculos de stock.
+    \item Casilla de \textbf{Uso Frecuente} para reactivos de alta rotación.
+\end{enumerate}
 
-\section{Gestión de Stock}
-En el Visor Maestro, el stock se actualiza mediante botones rápidos. Cada movimiento registra la identidad del operador y el historial de cambios para auditorías de consumo.
+\section{Visor Maestro y Auditoría \faEye}
+El sistema permite alternar entre:
+\begin{itemize}
+    \item \textbf{Vista Operativa:} Columnas esenciales para el trabajo diario.
+    \item \textbf{Vista Técnica:} Acceso completo a todos los campos de la base de datos (SMILES, CIDs, Códigos H).
+\end{itemize}
 
 \appendix
-\chapter{Diccionario Maestro de Siglas Químicas}
-El sistema prioriza términos de mayor longitud para evitar ambigüedades.
-
-\begin{longtblr}[
-  caption = {Diccionario de Identificación Química},
-  label = {tbl:dict},
-]{
-  colspec = {l l X}, hlines, vlines, row{1} = {bg=isoblue, fg=white, font=\bfseries},
-}
-  Sigla & Término Base & Familia / Categoría \\
-  \textbf{BA} & Boronic Acid & Ácidos Borónicos (Suzuki). \\
-  \textbf{BE} & Boronate Ester & Ésteres / Pinacol Borane. \\
-  \textbf{BF} & Trifluoroborate & Sales de Trifluoroborato. \\
-  \textbf{BH} & Borohydride & Agentes reductores. \\
-  \textbf{NA, KO, LI} & Sodio, Potasio, Litio & Metales Alcalinos. \\
-  \textbf{FE, CU, ZN} & Hierro, Cobre, Zinc & Metales de Transición. \\
-  \textbf{CL, SF, NT} & Cloruro, Sulfato, Nitrato & Aniones comunes. \\
-  \textbf{CN} & Cyanide / Cianuro & Grupo altamente tóxico e incompatible con ácidos. \\
-  \textbf{AM, AN} & Amino, Aniline & Grupos nitrogenados. \\
-  \textbf{ME, ET, BU} & Metil, Etil, Butil & Cadenas alquílicas. \\
-  \textbf{BZ, PY} & Benceno, Fenilo & Aromáticos. \\
-  \textbf{HY, OH, PN} & Hidroxi, Alcohol, Fenol & Hidroxilados. \\
-\end{longtblr}
-
 \chapter{Código Fuente del Sistema}
 \section{Implementación del Controlador (app.py)}
 \lstinputlisting{../app.py}
 \section{Motor Químico (chemistry.py)}
 \lstinputlisting{../chemistry.py}
-\section{Motor de Datos (database.py)}
-\lstinputlisting{../database.py}
-\section{Seguridad (auth.py)}
-\lstinputlisting{../auth.py}
 
 \chapter{Historial de Versiones}
 \begin{longtblr}[
-  caption = {Registro Histórico de la Norma},
+  caption = {Registro Histórico},
   label = {tbl:versions},
 ]{
   colspec = {l l l X}, hlines, vlines, row{1} = {bg=isoblue, fg=white, font=\bfseries},
 }
   Versión & Fecha & Autor & Resumen de Cambios \\
-  v1.0 & 2026-03-28 & P. Alanis & Infraestructura base en Streamlit + SQLite. \\
-  v5.1 & 2026-03-28 & P. Alanis & Implementación normas J.T. Baker y GHS. \\
-  v7.7 & 2026-03-28 & P. Alanis & Diccionario Semántico y Refactorización SoC. \\
-  v7.9 & 2026-03-28 & P. Alanis & Implementación de Login Seguro y Estabilidad de Red. \\
-  v7.9.2 & 2026-03-28 & P. Alanis & Auditoría de Seguridad Avanzada (Cianuros y Nítrico). \\
+  v8.6.1 & 2026-03-28 & P. Alanis & Renderizado RDKit HD y PubChem robusto. \\
+  v8.7.0 & 2026-03-28 & P. Alanis & Alertas priorizadas, gestión por unidades y Vista Técnica. \\
 \end{longtblr}
 
 \end{document}

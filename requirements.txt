@@ -8,3 +8,4 @@ aztec_code_generator
 openpyxl
 xlsxwriter
 rdkit
+fpdf2
