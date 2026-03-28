@@ -9,6 +9,7 @@ import urllib.parse
 import subprocess
 
 # --- CONFIGURACIÓN ---
+db.inicializar_tablas_auditoria() # Asegurar que las tablas existan
 COLOR_MAP = {
     "Rojo (Inflamable)": "#FF4B4B", "Azul (Tóxico)": "#1C83E1", "Amarillo (Oxidante)": "#FFD700",
     "Blanco (Corrosivo)": "#E0E0E0", "Verde (General)": "#28A745", "Gris (Especial)": "#6C757D"
@@ -23,7 +24,7 @@ GRUPOS_ALMACENAMIENTO = [
 OPCIONES_NIVEL = ["Superior", "Inferior", "Nivel 1", "Nivel 2", "Nivel 3", "Refrigerador", "Desecador"]
 OPCIONES_SECCION = ["General", "Frontal Izquierda", "Frontal Derecha", "Posterior Izquierda", "Posterior Derecha", "Centro", "Charola A", "Charola B"]
 
-st.set_page_config(page_title="Inventario Químico v7.9.2", layout="wide", page_icon="🧪")
+st.set_page_config(page_title="Inventario Químico Ultimate v8.0", layout="wide", page_icon="🧪")
 
 # --- AUTENTICACIÓN ---
 if 'autenticado' not in st.session_state: st.session_state.autenticado = False
@@ -44,19 +45,20 @@ if not st.session_state.autenticado:
 
 # --- BARRA LATERAL ---
 st.sidebar.markdown(f"👤 **{st.session_state.user_data['nombre']}**")
-conn = db.get_connection()
-hoy_str = date.today().strftime('%Y-%m-%d')
-n_cad = conn.execute(f"SELECT COUNT(*) FROM reactivos WHERE fecha_caducidad < '{hoy_str}' AND Botellas > 0").fetchone()[0]
-n_out = conn.execute("SELECT COUNT(*) FROM reactivos WHERE Botellas = 0").fetchone()[0]
-conn.close()
-if n_cad > 0: st.sidebar.error(f"⌛ {n_cad} Caducados")
-if n_out > 0: st.sidebar.warning(f"🚨 {n_out} Agotados")
-if st.sidebar.button("Cerrar Sesión"): st.session_state.autenticado = False; st.rerun()
+hechos, total_a = db.obtener_estadisticas_auditoria()
+if total_a > 0:
+    progreso = hechos / total_a
+    st.sidebar.write(f"📊 Auditoría: {hechos}/{total_a}")
+    st.sidebar.progress(progreso)
 
-st.title("🧪 Control de Seguridad Química")
+if st.sidebar.button("Cerrar Sesión"): 
+    st.session_state.autenticado = False
+    st.rerun()
+
+st.title("🧪 Control Inteligente de Laboratorio")
 if 'pc_data' not in st.session_state: st.session_state.pc_data = {}
 
-tabs = st.tabs(["📝 Registro", "📊 Visor Maestro", "⚠️ Alertas y Seguridad", "⚙️ Gestión", "🏷️ Etiquetas"])
+tabs = st.tabs(["📝 Registro", "📊 Visor Maestro", "⚠️ Alertas y Seguridad", "🛡️ Auditoría Física", "⚙️ Gestión", "🏷️ Etiquetas"])
 
 # ================= TAB 1: REGISTRO =================
 with tabs[0]:
@@ -120,80 +122,81 @@ with tabs[1]:
 
 # ================= TAB 3: ALERTAS =================
 with tabs[2]:
-    st.header("📢 Auditoría de Seguridad Avanzada")
+    st.header("📢 Centro de Auditoría de Seguridad")
     c1, c2 = st.columns([1, 2])
     with c1:
         st.subheader("📋 Logística")
-        conn = db.get_connection()
-        df_cad = pd.read_sql_query(f"SELECT Letra, Numeral, Nombre, fecha_caducidad FROM reactivos WHERE fecha_caducidad < '{date.today()}' AND Botellas > 0", conn)
+        conn = db.get_connection(); hoy = date.today()
+        df_cad = pd.read_sql_query(f"SELECT Letra, Numeral, Nombre, fecha_caducidad FROM reactivos WHERE fecha_caducidad < '{hoy}' AND Botellas > 0", conn)
         df_out = pd.read_sql_query("SELECT Letra, Numeral, Nombre, Area, Anaquel FROM reactivos WHERE Botellas = 0", conn)
         conn.close()
         if not df_cad.empty: st.error(f"⌛ {len(df_cad)} Caducados"); st.dataframe(df_cad)
-        if not df_out.empty: st.warning(f"🚨 {n_out} Agotados"); st.dataframe(df_out)
-
+        if not df_out.empty: st.warning(f"🚨 Agotados"); st.dataframe(df_out)
     with c2:
-        st.subheader("🛡️ Conflictos de Incompatibilidad Crítica")
+        st.subheader("🛡️ Conflictos de Incompatibilidad")
         conn = db.get_connection()
-        # Traer datos con el prefijo para detectar cianuros y naturaleza
-        df_inv = pd.read_sql_query("SELECT id, Nombre, Letra, Area, Anaquel, grupo_almacenamiento FROM reactivos WHERE Botellas > 0", conn)
+        df_inv = pd.read_sql_query("SELECT Nombre, Area, Anaquel, grupo_almacenamiento FROM reactivos WHERE Botellas > 0", conn)
         conn.close()
-        
-        if not df_inv.empty:
-            for (area, ana), group in df_inv.groupby(['Area', 'Anaquel']):
-                grps = group['grupo_almacenamiento'].fillna('').tolist()
-                noms = group['Nombre'].tolist()
-                letras = group['Letra'].tolist()
-                
-                # REGLAS DE SEGURIDAD AVANZADAS
-                conflictos = []
-                
-                # 1. Ácidos vs Bases
-                if any(x.startswith(('A','B')) for x in grps) and any(x.startswith('C') for x in grps):
-                    conflictos.append("Ácido + Base (Neutralización violenta)")
-                
-                # 2. Inflamables vs Oxidantes
-                if any(x.startswith('D') for x in grps) and any(x.startswith(('F','B')) for x in grps):
-                    conflictos.append("Inflamable + Oxidante (Incendio espontáneo)")
-                
-                # 3. Cianuros + Ácidos (Gas Mortal)
-                tiene_cianuro = any("CN" in str(l) for l in letras) or any("cyanide" in str(n).lower() for n in noms)
-                tiene_acido = any(x.startswith(('A','B')) for x in grps)
-                if tiene_cianuro and tiene_acido:
-                    conflictos.append("Cianuro + Ácido (Liberación de Ácido Cianhídrico letal)")
-                
-                # 4. Ácido Nítrico + Ácidos Orgánicos
-                tiene_nitrico = any("nitric" in str(n).lower() or "nítrico" in str(n).lower() for n in noms)
-                es_organico = any("-O" in str(l) for l in letras) # Detecta naturaleza O en el ID
-                if tiene_nitrico and es_organico:
-                    conflictos.append("Ácido Nítrico + Ácido Orgánico (Riesgo de ignición)")
+        for (area, ana), group in df_inv.groupby(['Area', 'Anaquel']):
+            grps = group['grupo_almacenamiento'].fillna('').tolist()
+            conflict = ""
+            if any(x.startswith(('A','B')) for x in grps) and any(x.startswith('C') for x in grps): conflict = "Ácido + Base"
+            if any(x.startswith('D') for x in grps) and any(x.startswith(('F','B')) for x in grps): conflict = "Inflamable + Oxidante"
+            if conflict:
+                with st.container(border=True):
+                    st.error(f"💥 **{conflict}** en {area} | {ana}")
+                    st.write(f"Involucrados: {', '.join(group['Nombre'].tolist())}")
 
-                # 5. Sensibles al Agua (G) + Líquidos (Fase L)
-                tiene_sensible = any(x.startswith('G') for x in grps)
-                tiene_liquido = any("-L-" in str(l) for l in letras)
-                if tiene_sensible and tiene_liquido:
-                    conflictos.append("Sensible al Agua + Líquido (Reacción violenta)")
-
-                for conf in conflictos:
-                    with st.container(border=True):
-                        st.error(f"🛑 **{conf}**")
-                        st.write(f"**Ubicación:** {area} | {ana}")
-                        st.write(f"**Involucrados:** {', '.join(noms)}")
-
-# ================= TAB 4: GESTIÓN =================
+# ================= TAB 4: AUDITORÍA FÍSICA =================
 with tabs[3]:
+    st.header("🛡️ Auditoría de Inventario Real")
+    st.info("Valide que los reactivos se encuentran físicamente en su lugar y que la cantidad es correcta.")
+    
+    pendientes = db.obtener_pendientes_auditoria(limite=3)
+    
+    if not pendientes.empty:
+        for idx, r in pendientes.iterrows():
+            with st.container(border=True):
+                col_r1, col_r2, col_r3 = st.columns([2, 1, 1])
+                with col_r1:
+                    st.markdown(f"### {r['Letra']}-{str(r['Numeral']).zfill(3)} | {r['Nombre']}")
+                    st.write(f"📍 Ubicación registrada: **{r['Area']} - {r['Anaquel']}**")
+                    st.write(f"📦 Stock en sistema: **{r['Botellas']}**")
+                
+                with col_r2:
+                    st.write("**Verificación:**")
+                    ubi_ok = st.radio(f"¿Ubicación correcta? (ID:{r['id']})", ["Sí", "No"], horizontal=True)
+                    stock_real = st.number_input(f"Stock Real (ID:{r['id']})", min_value=0, value=int(r['Botellas']))
+                
+                with col_r3:
+                    st.write("**Acciones:**")
+                    obs = st.text_input(f"Observaciones (ID:{r['id']})")
+                    if st.button(f"Confirmar Verificación (ID:{r['id']})", type="primary"):
+                        reset = db.registrar_resultado_auditoria(r['id'], st.session_state.user_data['nombre'], stock_real, (ubi_ok == "Sí"), obs)
+                        if reset: st.balloons(); st.success("¡Ciclo de inventario completo finalizado!")
+                        st.rerun()
+    else:
+        st.success("✅ ¡Felicidades! Todo el inventario ha sido revisado en este ciclo.")
+        if st.button("Iniciar Nuevo Ciclo de Auditoría"):
+            conn = db.get_connection(); conn.execute("UPDATE progreso_auditoria SET completado = 0"); conn.commit(); conn.close()
+            st.rerun()
+
+# ================= TAB 5: GESTIÓN =================
+with tabs[4]:
     st.header("Mantenimiento")
     if st.button("💾 Backup"):
         f = db.crear_backup(); st.success(f"Guardado: {f}")
     if st.button("🚀 Reparar GHS"):
         subprocess.run(["python", "reparar_ghs_y_colores.py"]); st.rerun()
 
-# ================= TAB 5: ETIQUETAS =================
-with tabs[4]:
+# ================= TAB 6: ETIQUETAS =================
+with tabs[5]:
     st.header("Etiquetas")
     conn = db.get_connection(); df_e = pd.read_sql_query("SELECT * FROM reactivos", conn); conn.close()
     if not df_e.empty:
         df_e['disp'] = df_e.apply(lambda r: f"{r['Letra']}-{str(r['Numeral']).zfill(3)} {r['Nombre']}", axis=1)
         sel_e = st.selectbox("Seleccione:", df_e['disp'].tolist())
+        fmt = st.radio("Tipo:", ["QR", "Aztec"])
         if sel_e:
             d = df_e[df_e['disp'] == sel_e].iloc[0].to_dict()
-            img = labels.generar_codigo(d, "QR"); st.image(img, width=250); st.download_button("Bajar", img, file_name="etiqueta.png")
+            img = labels.generar_codigo(d, fmt); st.image(img, width=250); st.download_button("Bajar", img, file_name="etiqueta.png")
