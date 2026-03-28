@@ -222,14 +222,37 @@ with tabs[4]:
     if st.button("🚀 Reparar GHS"):
         subprocess.run(["python", "reparar_ghs_y_colores.py"]); st.rerun()
 
-# ================= TAB 6: ETIQUETAS =================
-with tabs[5]:
-    st.header("Etiquetas")
-    conn = db.get_connection(); df_e = pd.read_sql_query("SELECT * FROM reactivos", conn); conn.close()
-    if not df_e.empty:
-        df_e['disp'] = df_e.apply(lambda r: f"{r['Letra']}-{str(r['Numeral']).zfill(3)} {r['Nombre']}", axis=1)
-        sel_e = st.selectbox("Seleccione:", df_e['disp'].tolist())
-        fmt = st.radio("Tipo:", ["QR", "Aztec"])
-        if sel_e:
-            d = df_e[df_e['disp'] == sel_e].iloc[0].to_dict()
-            img = labels.generar_codigo(d, fmt); st.image(img, width=250); st.download_button("Bajar", img, file_name="etiqueta.png")
+import reports
+
+# ... (en la parte de los tabs)
+tabs = st.tabs(["📝 Registro", "📊 Visor Maestro", "⚠️ Alertas y Seguridad", "🛡️ Auditoría Física", "⚙️ Gestión", "🏷️ Etiquetas", "📋 Reportes"])
+
+# ================= TAB 7: REPORTES =================
+with tabs[6]:
+    st.header("Generación de Reportes para Impresión")
+    st.write("Descargue el catálogo maestro del inventario en formato horizontal, optimizado para carpetas físicas de seguridad.")
+    
+    conn = db.get_connection()
+    df_all = pd.read_sql_query("SELECT * FROM reactivos ORDER BY Area, Anaquel, Letra, Numeral", conn)
+    conn.close()
+    
+    if not df_all.empty:
+        col_rep1, col_rep2 = st.columns(2)
+        with col_rep1:
+            st.info(f"Se generará un reporte con {len(df_all)} reactivos.")
+            if st.button("🚀 Generar PDF Maestro (Horizontal)", type="primary"):
+                with st.spinner("Descargando estructuras y generando códigos Aztec..."):
+                    pdf_bytes = reports.generar_pdf_horizontal(df_all)
+                    st.download_button(
+                        label="📥 Descargar PDF de Inventario",
+                        data=pdf_bytes,
+                        file_name=f"Inventario_Maestro_{date.today()}.pdf",
+                        mime="application/pdf"
+                    )
+        with col_rep2:
+            st.subheader("Configuración de Impresión")
+            st.write("- Orientación: **Horizontal (Landscape)**")
+            st.write("- Tamaño: **Carta (Letter)**")
+            st.write("- Contenido: ID, Nombre, CAS, Estructura, Ubicación, Stock y Aztec.")
+    else:
+        st.warning("No hay datos para generar reportes.")
