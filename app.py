@@ -5,6 +5,7 @@ import database as db
 import chemistry as chem
 import labels
 import auth
+import subprocess
 
 # --- CONFIGURACIÓN ---
 COLOR_MAP = {
@@ -22,7 +23,7 @@ GRUPOS_ALMACENAMIENTO = [
 OPCIONES_NIVEL = ["Superior", "Inferior", "Nivel 1", "Nivel 2", "Nivel 3", "Refrigerador", "Desecador"]
 OPCIONES_SECCION = ["General", "Frontal Izquierda", "Frontal Derecha", "Posterior Izquierda", "Posterior Derecha", "Centro", "Charola A", "Charola B"]
 
-st.set_page_config(page_title="Inventario Químico Pro v7.5", layout="wide", page_icon="🧪")
+st.set_page_config(page_title="Inventario Químico Pro v7.6", layout="wide", page_icon="🧪")
 
 # --- AUTENTICACIÓN ---
 if 'autenticado' not in st.session_state: st.session_state.autenticado = False
@@ -73,23 +74,30 @@ with tabs[0]:
     with c_s3:
         url_img = chem.obtener_url_imagen(st.session_state.pc_data.get('cid'), st.session_state.pc_data.get('smiles'))
         if url_img: st.image(url_img, width=150)
-        
-        # Mostrar pictogramas GHS detectados
-        pics = st.session_state.pc_data.get('pictogramas', [])
-        if pics:
-            st.write("**Peligros GHS:**")
-            cols_p = st.columns(len(pics))
-            for i, p_url in enumerate(pics):
-                cols_p[i].image(p_url, width=40)
 
-    with st.form("reg_v75"):
+    with st.form("reg_v76"):
         col1, col2, col3 = st.columns(3)
         with col1:
-            st.subheader("🆔 Código")
+            st.subheader("🆔 Código e ID")
+            
+            # 1. Sugerir el prefijo inteligente (Ultimate)
+            datos_temp = {
+                'codigos_h': st.session_state.pc_data.get('codigos_h', ''),
+                'naturaleza': st.session_state.pc_data.get('naturaleza', 'Otro'),
+                'nombre': st.session_state.pc_data.get('nombre', 'XX')
+            }
+            prefijo_ultimate = chem.generar_id_ultimate(datos_temp)
+            
             letras = db.obtener_valores_unicos("Letra")
-            l_sel = st.selectbox("Letra*", ["Seleccionar..."] + letras + ["NUEVA"])
-            l_val = st.text_input("Nueva Letra:").upper() if l_sel == "NUEVA" else (l_sel if l_sel != "Seleccionar..." else "")
+            l_sel = st.selectbox("Letra Área*", ["Seleccionar..."] + letras + ["NUEVA"],
+                                 index=letras.index(prefijo_ultimate) + 1 if prefijo_ultimate in letras else 0)
+            
+            l_val = st.text_input("Prefijo Final:", value=prefijo_ultimate if l_sel == "Seleccionar..." else (l_sel if l_sel != "NUEVA" else "")).upper()
+            
             num = st.number_input("Numeral*", min_value=1, value=db.obtener_siguiente_numeral(l_val))
+            
+            # Vista previa del ID Pro
+            st.success(f"ID Sugerido: **{l_val}-{str(num).zfill(3)}**")
             nom = st.text_input("Nombre*", value=st.session_state.pc_data.get('nombre', ''))
             cas = st.text_input("CAS RN", value=st.session_state.pc_data.get('cas', ''))
             smiles = st.text_input("SMILES", value=st.session_state.pc_data.get('smiles', ''))
@@ -106,7 +114,6 @@ with tabs[0]:
             area_val = st.selectbox("Gaveta/Gabinete*", ["..."] + ars + ["NUEVA"])
             area_final = st.text_input("Conf. Gaveta:") if area_val == "NUEVA" else (area_val if area_val != "..." else "")
             
-            # Anaquel puede ser Superior/Inferior o los nuevos niveles
             anaqueles_existentes = db.obtener_valores_unicos("Anaquel")
             anaq_sel = st.selectbox("Anaquel/Nivel*", ["Seleccionar..."] + sorted(list(set(anaqueles_existentes + OPCIONES_NIVEL))))
             anaq_final = st.text_input("Conf. Nivel:") if anaq_sel == "Seleccionar..." else anaq_sel
@@ -144,7 +151,13 @@ with tabs[1]:
             if url: st.image(url, width=300)
         with c2:
             st.markdown(f"## {r['Nombre']}")
+            
+            # --- NUEVO ID PROVISIONAL ---
+            if 'id_provisional' in r and r['id_provisional']:
+                st.warning(f"⚠️ **ID Semántico Provisional (por aprobar):** {r['id_provisional']}")
+            
             st.write(f"**Ubicación:** {r['Area']} > {r['Anaquel']} > {r.get('ubicacion_especifica', 'General')}")
+            st.write(f"**CAS:** {r['CAS_RN']} | **GHS:** {r.get('codigos_h', 'N/A')}")
             st.markdown(f"**Color J.T. Baker:** <span style='background-color:{COLOR_MAP.get(r['codigo_color'], '#ccc')}; color:black; padding:5px; border-radius:5px;'>{r['codigo_color']}</span>", unsafe_allow_html=True)
             if st.button("➕ Añadir Botella"):
                 conn = db.get_connection(); conn.execute("UPDATE reactivos SET Botellas=Botellas+1 WHERE id=?", (r['id'],)); conn.commit(); conn.close(); st.rerun()
@@ -154,7 +167,7 @@ with tabs[2]:
     st.header("📢 Auditoría de Seguridad")
     c1, c2 = st.columns([1, 2])
     with c1:
-        st.subheader("📋 Estado Logístico")
+        st.subheader("📋 Logística")
         conn = db.get_connection(); hoy = date.today()
         df_cad = pd.read_sql_query(f"SELECT Letra, Numeral, Nombre, fecha_caducidad FROM reactivos WHERE fecha_caducidad < '{hoy}' AND Botellas > 0", conn)
         df_out = pd.read_sql_query("SELECT Letra, Numeral, Nombre, Area, Anaquel FROM reactivos WHERE Botellas = 0", conn)
@@ -188,11 +201,15 @@ with tabs[2]:
 # ================= TAB 4: GESTIÓN =================
 with tabs[3]:
     st.header("Mantenimiento")
-    if st.button("💾 Backup"):
-        f = db.crear_backup(); st.success(f"Guardado: {f}")
-    if st.button("🚀 Reparar GHS"):
-        import subprocess
-        subprocess.run(["python", "reparar_ghs_y_colores.py"]); st.rerun()
+    col_g1, col_g2 = st.columns(2)
+    with col_g1:
+        if st.button("💾 Crear Backup"):
+            f = db.crear_backup(); st.success(f"Guardado: {f}")
+        if st.button("🚀 Reparar GHS"):
+            subprocess.run(["python", "reparar_ghs_y_colores.py"]); st.rerun()
+    with col_g2:
+        if st.button("🏷️ Generar IDs Semánticos Provisorios"):
+            subprocess.run(["python", "generar_ids_provisionales.py"]); st.success("IDs generados. Ver en Ficha Detallada."); st.rerun()
 
 # ================= TAB 5: ETIQUETAS =================
 with tabs[4]:

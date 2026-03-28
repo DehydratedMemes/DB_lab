@@ -1,0 +1,10 @@
+streamlit
+pandas
+requests
+segno
+bcrypt
+webauthn
+aztec_code_generator
+openpyxl
+xlsxwriter
+rdkit

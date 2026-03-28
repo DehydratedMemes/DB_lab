@@ -1,0 +1,190 @@
+\documentclass[11pt,letterpaper,twoside,openany]{report}
+
+% --- CONFIGURACIÓN DE IDIOMA Y FUENTES ---
+\usepackage[margin=2.5cm, bindingoffset=1cm]{geometry}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{spanish}
+
+% --- TIPOGRAFÍA ---
+\setmainfont{TeX Gyre Heros} 
+\setmonofont{TeX Gyre Cursor}[Scale=0.8] 
+
+% --- PAQUETES DE DISEÑO Y TABLAS ---
+\usepackage{amsmath}
+\usepackage{tabularray} 
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{fontawesome5}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage{tocloft} 
+
+% --- REFERENCIAS Y ENLACES ---
+\usepackage[hidelinks, pdfusetitle]{hyperref}
+\usepackage[spanish]{cleveref}
+
+% --- DEFINICIÓN DE COLORES ---
+\definecolor{isoblue}{RGB}{0, 51, 102}
+\definecolor{dangerred}{RGB}{204, 0, 0}
+\definecolor{codebg}{RGB}{245, 245, 245}
+
+% --- CONFIGURACIÓN DE TABLAS GLOBALES ---
+\DefTblrTemplate{conthead-text}{default}{\textit{Continúa en la siguiente página...}}
+\DefTblrTemplate{contfoot-text}{default}{\textit{Continúa en la página siguiente...}}
+
+% --- CONFIGURACIÓN DE LISTINGS (CON ICONOS VECTORES) ---
+\lstset{
+    language=Python,
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\tiny,
+    keywordstyle=\color{isoblue}\bfseries,
+    stringstyle=\color{red},
+    commentstyle=\color{gray}\itshape,
+    breaklines=true,
+    breakatwhitespace=true,
+    postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    showstringspaces=false,
+    tabsize=2,
+    columns=flexible,
+    keepspaces=true,
+    xleftmargin=15pt,
+    literate={🧪}{{\faFlask}}1 {👤}{{\faUser}}1 {⌛}{{\faHourglassHalf}}1 {🚨}{{\faExclamationTriangle}}1 
+             {📝}{{\faEdit}}1 {📊}{{\faChartBar}}1 {⚠}{{\faExclamationTriangle}}1 {⚙}{{\faCog}}1 
+             {🏷}{{\faTag}}1 {🔍}{{\faSearch}}1 {🆔}{{ID}}2 {🛡}{{\faShieldAlt}}1 {💾}{{\faSave}}1 
+             {✅}{{\faCheck}}1 {💥}{{\faBomb}}1 {🚀}{{\faRocket}}1 {➕}{{\faPlus}}1 {➖}{{\faMinus}}1 
+             {📋}{{\faClipboardList}}1 {🔬}{{\faMicroscope}}1 {🔐}{{\faLock}}1 {🔒}{{\faLock}}1 
+             {🔥}{{\faFire}}1 {■}{{\rule{1ex}{1ex}}}1 {⭐}{{\faStar}}1
+}
+
+% --- PERSONALIZACIÓN DE ÍNDICE ---
+\renewcommand{\cftchapfont}{\bfseries\color{isoblue}}
+\renewcommand{\cftsecfont}{\normalfont}
+\setlength{\cftbeforechapskip}{1.2ex}
+
+% --- CABECERAS Y PIES DE PÁGINA ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\footnotesize \textbf{NORMA SIQ-LAB-7.7:2026}}
+\fancyhead[LO,RE]{\footnotesize \leftmark}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% --- FORMATO DE TÍTULOS ---
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{isoblue}}{\chaptertitlename\ \thechapter}{10pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{-20pt}{20pt}
+
+\begin{document}
+
+% --- PORTADA ---
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    {\Huge \textbf{NORMA TÉCNICA DE OPERACIÓN}} \\
+    \vspace{0.5cm}
+    {\Large \textbf{SIQ-LAB-7.7:2026}} \\
+    \vspace{3cm}
+    {\Huge \bfseries SISTEMA DE GESTIÓN DE REACTIVOS QUÍMICOS} \\
+    \vspace{1.5cm}
+    {\large Especificación Técnica Detallada, Protocolos de Seguridad y Manual de Procedimiento Estándar} \\
+    \vfill
+    \hrule
+    \vspace{0.5cm}
+    \textbf{LABORATORIO DE SÍNTESIS QUÍMICA} \\
+    Responsable: Pablo Alanis \\
+    Edición: Marzo 2026
+\end{titlepage}
+
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+\pagenumbering{arabic}
+
+\chapter{Introducción y Justificación}
+
+\section{Objeto}
+Esta norma técnica establece los requisitos obligatorios para el funcionamiento del sistema digital de inventario. El sistema garantiza la integridad de la información química y mitiga riesgos operativos mediante una gestión basada en datos científicos.
+
+\section{Justificación del Cambio de Arquitectura}
+La migración desde un sistema basado en hojas de cálculo hacia una infraestructura modular responde a la necesidad de:
+\begin{itemize}
+    \item \textbf{Seguridad de Acceso:} Implementación de protocolos de autenticación robustos.
+    \item \textbf{Integridad de Datos:} Sincronización automática con fuentes oficiales (NIH).
+    \item \textbf{Cumplimiento Normativo:} Documentación técnica bajo estándares ISO.
+\end{itemize}
+
+\chapter{Arquitectura del Sistema}
+El software se rige bajo un diseño modular desacoplado:
+\begin{enumerate}
+    \item \textbf{Controlador UI (\texttt{app.py}):} Gestión de la interfaz Streamlit.
+    \item \textbf{Persistencia (\texttt{database.py}):} Capa de datos sobre SQLite 3.
+    \item \textbf{Motor Químico (\texttt{chemistry.py}):} Extracción de APIs y diccionario semántico.
+    \item \textbf{Seguridad (\texttt{auth.py}):} Criptografía Bcrypt y WebAuthn.
+    \item \textbf{Generación Visual (\texttt{labels.py}):} Motor de códigos Aztec y QR.
+\end{enumerate}
+
+\chapter{Seguridad y Protocolo HTTPS}
+
+\section{Necesidad del Cifrado SSL/TLS}
+Para habilitar la autenticación mediante \textbf{Passkeys (WebAuthn)} en dispositivos Apple, es mandatorio que el tráfico de red esté cifrado. Sin una conexión segura (HTTPS), el navegador bloquea el acceso a las funciones biométricas por razones de privacidad y seguridad.
+
+\section{Implementación de Servidor Seguro Local}
+Para uso en el laboratorio, se han generado certificados auto-firmados que permiten el cifrado local:
+\begin{itemize}
+    \item \textbf{Generación:} Se utiliza OpenSSL para crear \texttt{cert.pem} y \texttt{key.pem}.
+    \item \textbf{Ejecución:} La aplicación debe iniciarse con las banderas SSL habilitadas para permitir la comunicación segura.
+\end{itemize}
+
+\chapter{Identificación Semántica de Laboratorio}
+\section{Lógica del Identificador}
+Estructura normativa: \textbf{[R][N]-[SIGLA]-[E]-[000]}
+\begin{itemize}
+    \item \textbf{R (Riesgo):} F (Flamable), C (Corrosivo), T (Tóxico), O (Oxidante), G (General).
+    \item \textbf{N (Naturaleza):} O (Orgánico), I (Inorgánico).
+    \item \textbf{SIGLA:} 4 caracteres derivados del Diccionario Maestro.
+\end{itemize}
+
+\chapter{Manual de Operación Estándar}
+\section{Registro y Auditoría}
+Todo ingreso debe ser validado contra los datos de PubChem. El sistema audita automáticamente la ubicación para prevenir el almacenamiento de sustancias incompatibles (ej. Ácidos cerca de Bases).
+
+\appendix
+\chapter{Diccionario Maestro de Siglas Químicas}
+\begin{longtblr}[
+  caption = {Diccionario Completo de Identificación Química},
+  label = {tbl:dict},
+]{
+  colspec = {l l X}, hlines, vlines, row{1} = {bg=isoblue, fg=white, font=\bfseries},
+}
+  Sigla & Término & Aplicación \\
+  BA & Boronic Acid & Ácidos Borónicos (Suzuki). \\
+  BE & Boronate Ester & Ésteres / Pinacol Borane. \\
+  NA, KO & Sodio, Potasio & Metales Alcalinos. \\
+  CL, SF & Cloruro, Sulfato & Aniones comunes. \\
+  BZ, PY & Benceno, Fenilo & Anillos Aromáticos. \\
+\end{longtblr}
+
+\chapter{Código Fuente del Sistema}
+\section{Implementación del Controlador (app.py)}
+\lstinputlisting{../app.py}
+\section{Motor de Inteligencia Química (chemistry.py)}
+\lstinputlisting{../chemistry.py}
+
+\chapter{Historial de Versiones}
+\begin{longtblr}[
+  caption = {Registro Histórico de la Norma},
+  label = {tbl:versions},
+]{
+  colspec = {l l l X}, hlines, vlines, row{1} = {bg=isoblue, fg=white, font=\bfseries},
+}
+  Versión & Fecha & Autor & Resumen de Cambios \\
+  v1.0 & 2026-03-28 & P. Alanis & Infraestructura base. \\
+  v7.7 & 2026-03-28 & P. Alanis & Diccionario Semántico y Servidor HTTPS. \\
+\end{longtblr}
+
+\end{document}

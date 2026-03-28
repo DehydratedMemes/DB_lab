@@ -23,6 +23,10 @@ def obtener_siguiente_numeral(letra):
     res = cursor.fetchone(); conn.close()
     return (res[0] + 1) if res[0] is not None else 1
 
+def formatear_id(letra, numeral):
+    """Devuelve un ID estandarizado tipo A-017."""
+    return f"{letra.upper()}-{str(numeral).zfill(3)}"
+
 def insertar_historial(reactivo_id, cas_rn, campo, viejo, nuevo, usuario):
     conn = get_connection(); cursor = conn.cursor()
     cursor.execute("""INSERT INTO historial_cambios (reactivo_id, cas_rn, campo_modificado, valor_anterior, valor_nuevo, usuario)
