@@ -5,11 +5,12 @@ import database as db
 import chemistry as chem
 import labels
 import auth
+import reports
 import urllib.parse
 import subprocess
 
 # --- CONFIGURACIÓN ---
-db.inicializar_tablas_auditoria() # Asegurar que las tablas existan
+db.inicializar_tablas_auditoria() # Asegurar tablas de auditoría
 COLOR_MAP = {
     "Rojo (Inflamable)": "#FF4B4B", "Azul (Tóxico)": "#1C83E1", "Amarillo (Oxidante)": "#FFD700",
     "Blanco (Corrosivo)": "#E0E0E0", "Verde (General)": "#28A745", "Gris (Especial)": "#6C757D"
@@ -24,7 +25,7 @@ GRUPOS_ALMACENAMIENTO = [
 OPCIONES_NIVEL = ["Superior", "Inferior", "Nivel 1", "Nivel 2", "Nivel 3", "Refrigerador", "Desecador"]
 OPCIONES_SECCION = ["General", "Frontal Izquierda", "Frontal Derecha", "Posterior Izquierda", "Posterior Derecha", "Centro", "Charola A", "Charola B"]
 
-st.set_page_config(page_title="Inventario Químico Ultimate v8.0", layout="wide", page_icon="🧪")
+st.set_page_config(page_title="Inventario Químico v8.2", layout="wide", page_icon="🧪")
 
 # --- AUTENTICACIÓN ---
 if 'autenticado' not in st.session_state: st.session_state.autenticado = False
@@ -47,9 +48,8 @@ if not st.session_state.autenticado:
 st.sidebar.markdown(f"👤 **{st.session_state.user_data['nombre']}**")
 hechos, total_a = db.obtener_estadisticas_auditoria()
 if total_a > 0:
-    progreso = hechos / total_a
     st.sidebar.write(f"📊 Auditoría: {hechos}/{total_a}")
-    st.sidebar.progress(progreso)
+    st.sidebar.progress(hechos / total_a)
 
 if st.sidebar.button("Cerrar Sesión"): 
     st.session_state.autenticado = False
@@ -58,7 +58,8 @@ if st.sidebar.button("Cerrar Sesión"):
 st.title("🧪 Control Inteligente de Laboratorio")
 if 'pc_data' not in st.session_state: st.session_state.pc_data = {}
 
-tabs = st.tabs(["📝 Registro", "📊 Visor Maestro", "⚠️ Alertas y Seguridad", "🛡️ Auditoría Física", "⚙️ Gestión", "🏷️ Etiquetas"])
+# CORRECCIÓN DE TABS: Definición única
+tabs = st.tabs(["📝 Registro", "📊 Visor Maestro", "⚠️ Alertas y Seguridad", "🛡️ Auditoría Física", "⚙️ Gestión", "🏷️ Etiquetas", "📋 Reportes"])
 
 # ================= TAB 1: REGISTRO =================
 with tabs[0]:
@@ -127,7 +128,7 @@ with tabs[1]:
     st.markdown("---")
     st.subheader("🔍 Ficha Técnica Detallada")
     df_v['disp'] = df_v.apply(lambda r: f"{r['Letra']}-{str(r['Numeral']).zfill(3)} | {r['Nombre']}", axis=1)
-    sel = st.selectbox("Seleccionar reactivo para ver detalles:", [""] + df_v['disp'].tolist())
+    sel = st.selectbox("Seleccionar reactivo:", [""] + df_v['disp'].tolist(), key="visor_sel")
     
     if sel:
         r = df_v[df_v['disp'] == sel].iloc[0]
@@ -135,30 +136,24 @@ with tabs[1]:
         with c1:
             url = chem.obtener_url_imagen(r['cid_pubchem'], r['SMILES'])
             if url: st.image(url, width=350)
-            else: st.info("📷 Estructura no disponible")
+            else: st.info("📷 Sin estructura")
         with c2:
             st.markdown(f"## {r['Nombre']}")
             st.write(f"**Ubicación:** {r['Area']} > {r['Anaquel']} > {r.get('ubicacion_especifica', 'General')}")
-            st.write(f"**CAS:** `{r['CAS_RN']}` | **Fórmula:** `{r['Formula']}`")
             st.write(f"**GHS:** {r['codigos_h']}")
-            st.markdown(f"**Seguridad Baker:** <span style='background-color:{COLOR_MAP.get(r['codigo_color'], '#ccc')}; color:black; padding:5px 15px; border-radius:10px;'>{r['codigo_color']}</span>", unsafe_allow_html=True)
+            st.markdown(f"**Seguridad:** <span style='background-color:{COLOR_MAP.get(r['codigo_color'], '#ccc')}; color:black; padding:5px; border-radius:5px;'>{r['codigo_color']}</span>", unsafe_allow_html=True)
         with c3:
-            st.metric("Existencia", f"{r['Botellas']} und")
-            st.write("Actualización rápida:")
-            col_b1, col_b2 = st.columns(2)
-            if col_b1.button("➕ Añadir"):
-                conn = db.get_connection(); conn.execute("UPDATE reactivos SET Botellas=Botellas+1 WHERE id=?", (r['id'],)); conn.commit(); conn.close()
-                st.rerun()
-            if col_b2.button("➖ Retirar") and r['Botellas'] > 0:
-                conn = db.get_connection(); conn.execute("UPDATE reactivos SET Botellas=Botellas-1 WHERE id=?", (r['id'],)); conn.commit(); conn.close()
-                st.rerun()
+            st.metric("Stock", f"{r['Botellas']} und")
+            if st.button("➕ Añadir"):
+                conn = db.get_connection(); conn.execute("UPDATE reactivos SET Botellas=Botellas+1 WHERE id=?", (r['id'],)); conn.commit(); conn.close(); st.rerun()
+            if st.button("➖ Retirar") and r['Botellas'] > 0:
+                conn = db.get_connection(); conn.execute("UPDATE reactivos SET Botellas=Botellas-1 WHERE id=?", (r['id'],)); conn.commit(); conn.close(); st.rerun()
 
 # ================= TAB 3: ALERTAS =================
 with tabs[2]:
-    st.header("📢 Centro de Auditoría de Seguridad")
+    st.header("📢 Auditoría de Seguridad")
     c1, c2 = st.columns([1, 2])
     with c1:
-        st.subheader("📋 Logística")
         conn = db.get_connection(); hoy = date.today()
         df_cad = pd.read_sql_query(f"SELECT Letra, Numeral, Nombre, fecha_caducidad FROM reactivos WHERE fecha_caducidad < '{hoy}' AND Botellas > 0", conn)
         df_out = pd.read_sql_query("SELECT Letra, Numeral, Nombre, Area, Anaquel FROM reactivos WHERE Botellas = 0", conn)
@@ -166,7 +161,6 @@ with tabs[2]:
         if not df_cad.empty: st.error(f"⌛ {len(df_cad)} Caducados"); st.dataframe(df_cad)
         if not df_out.empty: st.warning(f"🚨 Agotados"); st.dataframe(df_out)
     with c2:
-        st.subheader("🛡️ Conflictos de Incompatibilidad")
         conn = db.get_connection()
         df_inv = pd.read_sql_query("SELECT Nombre, Area, Anaquel, grupo_almacenamiento FROM reactivos WHERE Botellas > 0", conn)
         conn.close()
@@ -183,36 +177,23 @@ with tabs[2]:
 # ================= TAB 4: AUDITORÍA FÍSICA =================
 with tabs[3]:
     st.header("🛡️ Auditoría de Inventario Real")
-    st.info("Valide que los reactivos se encuentran físicamente en su lugar y que la cantidad es correcta.")
-    
     pendientes = db.obtener_pendientes_auditoria(limite=3)
-    
     if not pendientes.empty:
         for idx, r in pendientes.iterrows():
             with st.container(border=True):
                 col_r1, col_r2, col_r3 = st.columns([2, 1, 1])
                 with col_r1:
                     st.markdown(f"### {r['Letra']}-{str(r['Numeral']).zfill(3)} | {r['Nombre']}")
-                    st.write(f"📍 Ubicación registrada: **{r['Area']} - {r['Anaquel']}**")
-                    st.write(f"📦 Stock en sistema: **{r['Botellas']}**")
-                
+                    st.write(f"📍 Ubicación: **{r['Area']} - {r['Anaquel']}**")
                 with col_r2:
-                    st.write("**Verificación:**")
-                    ubi_ok = st.radio(f"¿Ubicación correcta? (ID:{r['id']})", ["Sí", "No"], horizontal=True)
-                    stock_real = st.number_input(f"Stock Real (ID:{r['id']})", min_value=0, value=int(r['Botellas']))
-                
+                    ubi_ok = st.radio(f"¿Ubicación OK? (ID:{r['id']})", ["Sí", "No"], horizontal=True)
+                    st_real = st.number_input(f"Stock Real (ID:{r['id']})", value=int(r['Botellas']))
                 with col_r3:
-                    st.write("**Acciones:**")
-                    obs = st.text_input(f"Observaciones (ID:{r['id']})")
-                    if st.button(f"Confirmar Verificación (ID:{r['id']})", type="primary"):
-                        reset = db.registrar_resultado_auditoria(r['id'], st.session_state.user_data['nombre'], stock_real, (ubi_ok == "Sí"), obs)
-                        if reset: st.balloons(); st.success("¡Ciclo de inventario completo finalizado!")
+                    obs = st.text_input(f"Obs (ID:{r['id']})")
+                    if st.button(f"Confirmar (ID:{r['id']})", type="primary"):
+                        db.registrar_resultado_auditoria(r['id'], st.session_state.user_data['nombre'], st_real, (ubi_ok == "Sí"), obs)
                         st.rerun()
-    else:
-        st.success("✅ ¡Felicidades! Todo el inventario ha sido revisado en este ciclo.")
-        if st.button("Iniciar Nuevo Ciclo de Auditoría"):
-            conn = db.get_connection(); conn.execute("UPDATE progreso_auditoria SET completado = 0"); conn.commit(); conn.close()
-            st.rerun()
+    else: st.success("✅ Auditoría terminada")
 
 # ================= TAB 5: GESTIÓN =================
 with tabs[4]:
@@ -222,37 +203,24 @@ with tabs[4]:
     if st.button("🚀 Reparar GHS"):
         subprocess.run(["python", "reparar_ghs_y_colores.py"]); st.rerun()
 
-import reports
-
-# ... (en la parte de los tabs)
-tabs = st.tabs(["📝 Registro", "📊 Visor Maestro", "⚠️ Alertas y Seguridad", "🛡️ Auditoría Física", "⚙️ Gestión", "🏷️ Etiquetas", "📋 Reportes"])
+# ================= TAB 6: ETIQUETAS =================
+with tabs[5]:
+    st.header("Etiquetas")
+    conn = db.get_connection(); df_e = pd.read_sql_query("SELECT * FROM reactivos", conn); conn.close()
+    if not df_e.empty:
+        df_e['disp'] = df_e.apply(lambda r: f"{r['Letra']}-{str(r['Numeral']).zfill(3)} {r['Nombre']}", axis=1)
+        sel_e = st.selectbox("Seleccione:", df_e['disp'].tolist(), key="label_sel")
+        fmt = st.radio("Tipo:", ["QR", "Aztec"])
+        if sel_e:
+            d = df_e[df_e['disp'] == sel_e].iloc[0].to_dict()
+            img = labels.generar_codigo(d, fmt); st.image(img, width=250); st.download_button("Bajar", img, file_name="etiqueta.png")
 
 # ================= TAB 7: REPORTES =================
 with tabs[6]:
-    st.header("Generación de Reportes para Impresión")
-    st.write("Descargue el catálogo maestro del inventario en formato horizontal, optimizado para carpetas físicas de seguridad.")
-    
-    conn = db.get_connection()
-    df_all = pd.read_sql_query("SELECT * FROM reactivos ORDER BY Area, Anaquel, Letra, Numeral", conn)
-    conn.close()
-    
+    st.header("Reportes de Impresión")
+    conn = db.get_connection(); df_all = pd.read_sql_query("SELECT * FROM reactivos ORDER BY Area, Anaquel", conn); conn.close()
     if not df_all.empty:
-        col_rep1, col_rep2 = st.columns(2)
-        with col_rep1:
-            st.info(f"Se generará un reporte con {len(df_all)} reactivos.")
-            if st.button("🚀 Generar PDF Maestro (Horizontal)", type="primary"):
-                with st.spinner("Descargando estructuras y generando códigos Aztec..."):
-                    pdf_bytes = reports.generar_pdf_horizontal(df_all)
-                    st.download_button(
-                        label="📥 Descargar PDF de Inventario",
-                        data=pdf_bytes,
-                        file_name=f"Inventario_Maestro_{date.today()}.pdf",
-                        mime="application/pdf"
-                    )
-        with col_rep2:
-            st.subheader("Configuración de Impresión")
-            st.write("- Orientación: **Horizontal (Landscape)**")
-            st.write("- Tamaño: **Carta (Letter)**")
-            st.write("- Contenido: ID, Nombre, CAS, Estructura, Ubicación, Stock y Aztec.")
-    else:
-        st.warning("No hay datos para generar reportes.")
+        if st.button("🚀 Generar PDF Maestro", type="primary"):
+            with st.spinner("Generando PDF..."):
+                pdf_bytes = reports.generar_pdf_horizontal(df_all)
+                st.download_button("📥 Descargar PDF", pdf_bytes, file_name="Inventario.pdf", mime="application/pdf")
