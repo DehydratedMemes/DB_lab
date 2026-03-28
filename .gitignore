@@ -1,0 +1,14 @@
+__pycache__/
+*.db
+backup_*.db
+.DS_Store
+.streamlit/secrets.toml
+*.xlsx
+test.png
+reparar_ghs_y_colores.py
+poblar_db.py
+poblar_v5.py
+actualizar_db.py
+analizar_excel.py
+migrar_v4.py
+migrar_v5.py
