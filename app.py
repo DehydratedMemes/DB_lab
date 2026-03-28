@@ -23,7 +23,7 @@ GRUPOS_ALMACENAMIENTO = [
 OPCIONES_NIVEL = ["Superior", "Inferior", "Nivel 1", "Nivel 2", "Nivel 3", "Refrigerador", "Desecador"]
 OPCIONES_SECCION = ["General", "Frontal Izquierda", "Frontal Derecha", "Posterior Izquierda", "Posterior Derecha", "Centro", "Charola A", "Charola B"]
 
-st.set_page_config(page_title="Inventario Químico Ultimate v7.9.1", layout="wide", page_icon="🧪")
+st.set_page_config(page_title="Inventario Químico v7.9.2", layout="wide", page_icon="🧪")
 
 # --- AUTENTICACIÓN ---
 if 'autenticado' not in st.session_state: st.session_state.autenticado = False
@@ -51,11 +51,9 @@ n_out = conn.execute("SELECT COUNT(*) FROM reactivos WHERE Botellas = 0").fetcho
 conn.close()
 if n_cad > 0: st.sidebar.error(f"⌛ {n_cad} Caducados")
 if n_out > 0: st.sidebar.warning(f"🚨 {n_out} Agotados")
-if st.sidebar.button("Cerrar Sesión"): 
-    st.session_state.autenticado = False
-    st.rerun()
+if st.sidebar.button("Cerrar Sesión"): st.session_state.autenticado = False; st.rerun()
 
-st.title("🧪 Control Inteligente de Laboratorio")
+st.title("🧪 Control de Seguridad Química")
 if 'pc_data' not in st.session_state: st.session_state.pc_data = {}
 
 tabs = st.tabs(["📝 Registro", "📊 Visor Maestro", "⚠️ Alertas y Seguridad", "⚙️ Gestión", "🏷️ Etiquetas"])
@@ -96,7 +94,7 @@ with tabs[0]:
             sug_c, sug_g = chem.inferir_color_baker(st.session_state.pc_data.get('codigos_h', ''))
             color = st.selectbox("Color Baker*", list(COLOR_MAP.keys()), index=list(COLOR_MAP.keys()).index(sug_c))
             grupo = st.selectbox("Grupo*", GRUPOS_ALMACENAMIENTO, index=GRUPOS_ALMACENAMIENTO.index(sug_g))
-            f_cad = st.date_input("Caducidad", value=date.today() + timedelta(days=365))
+            f_cad = st.date_input("Caducidad")
             cod_h = st.text_area("Códigos H", value=st.session_state.pc_data.get('codigos_h', ''))
         with col3:
             st.subheader("📦 Ubicación")
@@ -117,75 +115,77 @@ with tabs[0]:
 
 # ================= TAB 2: VISOR =================
 with tabs[1]:
-    st.header("Inventario Maestro")
-    tec = st.checkbox("Mostrar campos técnicos")
     conn = db.get_connection(); df_v = pd.read_sql_query("SELECT * FROM reactivos", conn); conn.close()
-    cols = ['Letra', 'Numeral', 'Nombre', 'Area', 'Anaquel', 'Botellas', 'codigo_color']
-    if tec: cols = df_v.columns.tolist()
-    st.dataframe(df_v[cols], use_container_width=True, hide_index=True)
-    
-    st.markdown("---")
-    st.subheader("🔍 Ficha Técnica Detallada")
-    df_v['disp'] = df_v.apply(lambda r: f"{r['Letra']}-{str(r['Numeral']).zfill(3)} | {r['Nombre']}", axis=1)
-    sel = st.selectbox("Seleccionar reactivo:", [""] + df_v['disp'].tolist())
-    if sel:
-        r = df_v[df_v['disp'] == sel].iloc[0]
-        c1, c2, c3 = st.columns([1.5, 2, 1])
-        with c1:
-            url = chem.obtener_url_imagen(r['cid_pubchem'], r['SMILES'])
-            if url: st.image(url, width=350)
-        with c2:
-            st.markdown(f"## {r['Nombre']}")
-            st.write(f"**Ubicación:** {r['Area']} > {r['Anaquel']} > {r['ubicacion_especifica']}")
-            st.write(f"**GHS:** {r['codigos_h']}")
-            st.markdown(f"**Seguridad:** <span style='background-color:{COLOR_MAP.get(r['codigo_color'], '#ccc')}; color:black; padding:5px; border-radius:5px;'>{r['codigo_color']}</span>", unsafe_allow_html=True)
-        with c3:
-            st.metric("Stock", f"{r['Botellas']} und")
-            if st.button("➕ Añadir"):
-                conn = db.get_connection(); conn.execute("UPDATE reactivos SET Botellas=Botellas+1 WHERE id=?", (r['id'],)); conn.commit(); conn.close(); st.rerun()
-            if st.button("➖ Retirar") and r['Botellas'] > 0:
-                conn = db.get_connection(); conn.execute("UPDATE reactivos SET Botellas=Botellas-1 WHERE id=?", (r['id'],)); conn.commit(); conn.close(); st.rerun()
+    st.dataframe(df_v[['Letra', 'Numeral', 'Nombre', 'Area', 'Anaquel', 'Botellas', 'codigo_color']], use_container_width=True)
 
 # ================= TAB 3: ALERTAS =================
 with tabs[2]:
-    st.header("📢 Auditoría de Seguridad")
+    st.header("📢 Auditoría de Seguridad Avanzada")
     c1, c2 = st.columns([1, 2])
     with c1:
-        st.subheader("📦 Estado Logístico")
+        st.subheader("📋 Logística")
         conn = db.get_connection()
         df_cad = pd.read_sql_query(f"SELECT Letra, Numeral, Nombre, fecha_caducidad FROM reactivos WHERE fecha_caducidad < '{date.today()}' AND Botellas > 0", conn)
         df_out = pd.read_sql_query("SELECT Letra, Numeral, Nombre, Area, Anaquel FROM reactivos WHERE Botellas = 0", conn)
         conn.close()
         if not df_cad.empty: st.error(f"⌛ {len(df_cad)} Caducados"); st.dataframe(df_cad)
-        if not df_out.empty: st.warning(f"🚨 {len(df_out)} Agotados"); st.dataframe(df_out)
+        if not df_out.empty: st.warning(f"🚨 {n_out} Agotados"); st.dataframe(df_out)
+
     with c2:
-        st.subheader("🛡️ Incompatibilidades (Gaveta + Nivel)")
+        st.subheader("🛡️ Conflictos de Incompatibilidad Crítica")
         conn = db.get_connection()
-        df_inv = pd.read_sql_query("SELECT Nombre, Area, Anaquel, grupo_almacenamiento FROM reactivos WHERE Botellas > 0", conn)
+        # Traer datos con el prefijo para detectar cianuros y naturaleza
+        df_inv = pd.read_sql_query("SELECT id, Nombre, Letra, Area, Anaquel, grupo_almacenamiento FROM reactivos WHERE Botellas > 0", conn)
         conn.close()
-        for (area, ana), group in df_inv.groupby(['Area', 'Anaquel']):
-            grps = group['grupo_almacenamiento'].fillna('').tolist()
-            conflict = ""
-            if any(x.startswith(('A','B')) for x in grps) and any(x.startswith('C') for x in grps): conflict = "Ácido + Base"
-            if any(x.startswith('D') for x in grps) and any(x.startswith(('F','B')) for x in grps): conflict = "Inflamable + Oxidante"
-            if conflict:
-                with st.container(border=True):
-                    st.error(f"💥 **{conflict}** en {area} | {ana}")
-                    st.write(f"Involucrados: {', '.join(group['Nombre'].tolist())}")
+        
+        if not df_inv.empty:
+            for (area, ana), group in df_inv.groupby(['Area', 'Anaquel']):
+                grps = group['grupo_almacenamiento'].fillna('').tolist()
+                noms = group['Nombre'].tolist()
+                letras = group['Letra'].tolist()
+                
+                # REGLAS DE SEGURIDAD AVANZADAS
+                conflictos = []
+                
+                # 1. Ácidos vs Bases
+                if any(x.startswith(('A','B')) for x in grps) and any(x.startswith('C') for x in grps):
+                    conflictos.append("Ácido + Base (Neutralización violenta)")
+                
+                # 2. Inflamables vs Oxidantes
+                if any(x.startswith('D') for x in grps) and any(x.startswith(('F','B')) for x in grps):
+                    conflictos.append("Inflamable + Oxidante (Incendio espontáneo)")
+                
+                # 3. Cianuros + Ácidos (Gas Mortal)
+                tiene_cianuro = any("CN" in str(l) for l in letras) or any("cyanide" in str(n).lower() for n in noms)
+                tiene_acido = any(x.startswith(('A','B')) for x in grps)
+                if tiene_cianuro and tiene_acido:
+                    conflictos.append("Cianuro + Ácido (Liberación de Ácido Cianhídrico letal)")
+                
+                # 4. Ácido Nítrico + Ácidos Orgánicos
+                tiene_nitrico = any("nitric" in str(n).lower() or "nítrico" in str(n).lower() for n in noms)
+                es_organico = any("-O" in str(l) for l in letras) # Detecta naturaleza O en el ID
+                if tiene_nitrico and es_organico:
+                    conflictos.append("Ácido Nítrico + Ácido Orgánico (Riesgo de ignición)")
+
+                # 5. Sensibles al Agua (G) + Líquidos (Fase L)
+                tiene_sensible = any(x.startswith('G') for x in grps)
+                tiene_liquido = any("-L-" in str(l) for l in letras)
+                if tiene_sensible and tiene_liquido:
+                    conflictos.append("Sensible al Agua + Líquido (Reacción violenta)")
+
+                for conf in conflictos:
+                    with st.container(border=True):
+                        st.error(f"🛑 **{conf}**")
+                        st.write(f"**Ubicación:** {area} | {ana}")
+                        st.write(f"**Involucrados:** {', '.join(noms)}")
 
 # ================= TAB 4: GESTIÓN =================
 with tabs[3]:
     st.header("Mantenimiento")
-    col_g1, col_g2 = st.columns(2)
-    with col_g1:
-        if st.button("💾 Backup"):
-            f = db.crear_backup(); st.success(f"Guardado: {f}")
-        if st.button("🚀 Reparar GHS/Colores"):
-            subprocess.run(["python", "reparar_ghs_y_colores.py"]); st.rerun()
-    with col_g2:
-        if st.button("📊 Estadísticas"):
-            conn = db.get_connection(); df_s = pd.read_sql_query("SELECT codigo_color, COUNT(*) as n FROM reactivos GROUP BY codigo_color", conn); conn.close()
-            st.bar_chart(df_s.set_index('codigo_color'))
+    if st.button("💾 Backup"):
+        f = db.crear_backup(); st.success(f"Guardado: {f}")
+    if st.button("🚀 Reparar GHS"):
+        subprocess.run(["python", "reparar_ghs_y_colores.py"]); st.rerun()
 
 # ================= TAB 5: ETIQUETAS =================
 with tabs[4]:
@@ -193,8 +193,7 @@ with tabs[4]:
     conn = db.get_connection(); df_e = pd.read_sql_query("SELECT * FROM reactivos", conn); conn.close()
     if not df_e.empty:
         df_e['disp'] = df_e.apply(lambda r: f"{r['Letra']}-{str(r['Numeral']).zfill(3)} {r['Nombre']}", axis=1)
-        sel_e = st.selectbox("Reactivo:", df_e['disp'].tolist())
-        fmt = st.radio("Tipo:", ["QR", "Aztec"])
+        sel_e = st.selectbox("Seleccione:", df_e['disp'].tolist())
         if sel_e:
             d = df_e[df_e['disp'] == sel_e].iloc[0].to_dict()
-            img = labels.generar_codigo(d, fmt); st.image(img, width=250); st.download_button("Bajar", img, file_name="etiqueta.png")
+            img = labels.generar_codigo(d, "QR"); st.image(img, width=250); st.download_button("Bajar", img, file_name="etiqueta.png")
