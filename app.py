@@ -117,8 +117,41 @@ with tabs[0]:
 
 # ================= TAB 2: VISOR =================
 with tabs[1]:
+    st.header("Inventario Maestro")
+    tec = st.checkbox("Mostrar campos técnicos")
     conn = db.get_connection(); df_v = pd.read_sql_query("SELECT * FROM reactivos", conn); conn.close()
-    st.dataframe(df_v[['Letra', 'Numeral', 'Nombre', 'Area', 'Anaquel', 'Botellas', 'codigo_color']], use_container_width=True)
+    cols = ['Letra', 'Numeral', 'Nombre', 'Area', 'Anaquel', 'Botellas', 'codigo_color']
+    if tec: cols = df_v.columns.tolist()
+    st.dataframe(df_v[cols], use_container_width=True, hide_index=True)
+    
+    st.markdown("---")
+    st.subheader("🔍 Ficha Técnica Detallada")
+    df_v['disp'] = df_v.apply(lambda r: f"{r['Letra']}-{str(r['Numeral']).zfill(3)} | {r['Nombre']}", axis=1)
+    sel = st.selectbox("Seleccionar reactivo para ver detalles:", [""] + df_v['disp'].tolist())
+    
+    if sel:
+        r = df_v[df_v['disp'] == sel].iloc[0]
+        c1, c2, c3 = st.columns([1.5, 2, 1])
+        with c1:
+            url = chem.obtener_url_imagen(r['cid_pubchem'], r['SMILES'])
+            if url: st.image(url, width=350)
+            else: st.info("📷 Estructura no disponible")
+        with c2:
+            st.markdown(f"## {r['Nombre']}")
+            st.write(f"**Ubicación:** {r['Area']} > {r['Anaquel']} > {r.get('ubicacion_especifica', 'General')}")
+            st.write(f"**CAS:** `{r['CAS_RN']}` | **Fórmula:** `{r['Formula']}`")
+            st.write(f"**GHS:** {r['codigos_h']}")
+            st.markdown(f"**Seguridad Baker:** <span style='background-color:{COLOR_MAP.get(r['codigo_color'], '#ccc')}; color:black; padding:5px 15px; border-radius:10px;'>{r['codigo_color']}</span>", unsafe_allow_html=True)
+        with c3:
+            st.metric("Existencia", f"{r['Botellas']} und")
+            st.write("Actualización rápida:")
+            col_b1, col_b2 = st.columns(2)
+            if col_b1.button("➕ Añadir"):
+                conn = db.get_connection(); conn.execute("UPDATE reactivos SET Botellas=Botellas+1 WHERE id=?", (r['id'],)); conn.commit(); conn.close()
+                st.rerun()
+            if col_b2.button("➖ Retirar") and r['Botellas'] > 0:
+                conn = db.get_connection(); conn.execute("UPDATE reactivos SET Botellas=Botellas-1 WHERE id=?", (r['id'],)); conn.commit(); conn.close()
+                st.rerun()
 
 # ================= TAB 3: ALERTAS =================
 with tabs[2]:
