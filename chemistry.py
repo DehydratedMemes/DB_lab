@@ -64,7 +64,7 @@ def consultar_por_cid(cid):
     return datos
 
 def consultar_pubchem_pro(identificador):
-    datos = {'nombre': '', 'formula': '', 'pm': 0.0, 'smiles': '', 'codigos_h': '', 'codigos_p': '', 'cas': '', 'cid': '', 'msds_link': ''}
+    datos = {'nombre': '', 'formula': '', 'pm': 0.0, 'smiles': '', 'codigos_h': '', 'codigos_p': '', 'cas': '', 'cid': '', 'msds_link': '', 'pictogramas': []}
     url_cid = f"https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/{identificador}/cids/JSON"
     try:
         resp_cid = requests.get(url_cid, timeout=10)
@@ -75,8 +75,28 @@ def consultar_pubchem_pro(identificador):
             url_prop = f"https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/{cid}/property/Title,MolecularFormula,MolecularWeight,CanonicalSMILES/JSON"
             rp = requests.get(url_prop).json()['PropertyTable']['Properties'][0]
             datos.update({'nombre': rp.get('Title'), 'formula': rp.get('MolecularFormula'), 'pm': float(rp.get('MolecularWeight', 0)), 'smiles': rp.get('CanonicalSMILES')})
+            
+            # GHS via PUG View (Extrayendo pictogramas reales)
             url_view = f"https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/{cid}/JSON"
-            text_data = str(requests.get(url_view).json())
+            view_data = requests.get(url_view).json()
+            text_data = str(view_data)
+            
+            # Buscar pictogramas en la estructura JSON de PUG View
+            try:
+                for section in view_data['Record']['Section']:
+                    if section.get('TOCHeading') == 'Safety and Hazards':
+                        for sub in section['Section']:
+                            if sub.get('TOCHeading') == 'Hazards Identification':
+                                for ghs in sub['Section']:
+                                    if ghs.get('TOCHeading') == 'GHS Classification':
+                                        for info in ghs['Information']:
+                                            if info.get('Name') == 'Pictogram':
+                                                for markup in info['Value']['StringWithMarkup']:
+                                                    for disp in markup['Markup']:
+                                                        if 'URL' in disp:
+                                                            datos['pictogramas'].append(disp['URL'])
+            except: pass
+
             cas_m = re.search(r'\b\d{2,7}-\d{2}-\d\b', text_data)
             if cas_m: datos['cas'] = cas_m.group(0)
             datos['codigos_h'] = ", ".join(sorted(set(re.findall(r'\bH\d{3}[a-zA-Z]*\b', text_data))))

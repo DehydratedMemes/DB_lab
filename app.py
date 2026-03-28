@@ -73,6 +73,14 @@ with tabs[0]:
     with c_s3:
         url_img = chem.obtener_url_imagen(st.session_state.pc_data.get('cid'), st.session_state.pc_data.get('smiles'))
         if url_img: st.image(url_img, width=150)
+        
+        # Mostrar pictogramas GHS detectados
+        pics = st.session_state.pc_data.get('pictogramas', [])
+        if pics:
+            st.write("**Peligros GHS:**")
+            cols_p = st.columns(len(pics))
+            for i, p_url in enumerate(pics):
+                cols_p[i].image(p_url, width=40)
 
     with st.form("reg_v75"):
         col1, col2, col3 = st.columns(3)

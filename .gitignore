@@ -1,5 +1,4 @@
 __pycache__/
-*.db
 backup_*.db
 .DS_Store
 .streamlit/secrets.toml
