@@ -10,7 +10,7 @@ def get_connection():
 
 def inicializar_tablas_auditoria():
     conn = get_connection()
-    # Tabla Maestra de Auditorías (Bitácora)
+    # Asegurar tabla maestra de bitácora con todas las columnas
     conn.execute('''
         CREATE TABLE IF NOT EXISTS auditorias_fisicas (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -26,7 +26,7 @@ def inicializar_tablas_auditoria():
             incidencia BOOLEAN DEFAULT 0
         )
     ''')
-    # Control de Ciclo
+    # Asegurar tabla de progreso
     conn.execute('''
         CREATE TABLE IF NOT EXISTS progreso_auditoria (
             reactivo_id INTEGER PRIMARY KEY,
@@ -39,7 +39,8 @@ def inicializar_tablas_auditoria():
 def obtener_pendientes_auditoria(limite=3):
     inicializar_tablas_auditoria()
     conn = get_connection()
-    conn.execute('INSERT OR IGNORE INTO progreso_auditoria (reactivo_id) SELECT id FROM reactivos WHERE Botellas >= 0')
+    # Sincronizar reactivos con tabla de progreso
+    conn.execute('INSERT OR IGNORE INTO progreso_auditoria (reactivo_id) SELECT id FROM reactivos')
     conn.commit()
     df = pd.read_sql_query(f'''
         SELECT r.* FROM reactivos r
@@ -51,7 +52,7 @@ def obtener_pendientes_auditoria(limite=3):
 
 def registrar_auditoria_completa(r_id, full_id, nombre, usuario, s_real, s_sist, ubi_ok, obs):
     conn = get_connection()
-    incidencia = 1 if (s_real != s_sist or not ubi_ok) else 0
+    incidencia = 1 if (int(s_real) != int(s_sist) or not ubi_ok) else 0
     conn.execute('''
         INSERT INTO auditorias_fisicas (reactivo_id, full_id, nombre_reactivo, usuario, stock_real, stock_sistema, ubicacion_ok, comentarios, incidencia)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -75,6 +76,7 @@ def obtener_valores_unicos(columna):
     except: return []
 
 def obtener_siguiente_numeral(letra):
+    if not letra: return 1
     conn = get_connection()
     res = conn.execute("SELECT MAX(Numeral) FROM reactivos WHERE Letra = ?", (letra.upper(),)).fetchone()
     conn.close()
